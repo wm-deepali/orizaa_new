@@ -76,6 +76,20 @@ Route::middleware('maintenance.mode')->group(function () {
 
     Route::controller(FrontController::class)->group(function () {
         Route::get('/', 'home')->name('home');
+        Route::view('/about', 'front-pages.about')->name('about');
+        Route::view('/blog', 'front-pages.blog')->name('blog');
+        Route::view('/blog/{id}', 'front-pages.blog-detail')->name('blog.detail');
+        Route::view('/products', 'front-pages.products')->name('products');
+        Route::view('/cart', 'front-pages.cart')->name('cart');
+        Route::view('/contact', 'front-pages.contact')->name('contact');
+        Route::view('/checkout', 'front-pages.checkout')->name('checkout');
+        Route::view('/categories', 'front-pages.categories')->name('categories');
+        Route::view('/dashboard', 'front-pages.dashboard')->name('dashboard');
+        Route::view('/faq', 'front-pages.faq')->name('faq');
+        Route::view('/payment', 'front-pages.payment')->name('payment');
+        Route::view('/order-confirmed', 'front-pages.order-confirmed')->name('order.confirmed');
+        Route::view('/product/{id}', 'front-pages.product-detail')->name('product.detail');
+        Route::view('/privacy-policy', 'front-pages.privacy-policy')->name('privacy.policy');
     });
 
     Route::get('/pincode/check', [PincodeController::class, 'check'])->middleware('throttle:30,1')->name('pincode.check');

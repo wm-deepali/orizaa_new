@@ -7,43 +7,30 @@
 @endpush
 
 @section('content')
-  <section class="lost-secA">
+
+  <section class="comman-banner error-page">
     <div class="container">
-      <div class="ls-card">
-        <div class="ls-text">
-          <span class="ls-status">Page Not Found</span>
-          <h1>This page has wandered off</h1>
-          <p class="ls-msg">
-            The link may be old or the page may have moved. Head back home or pick up where you left off in our collection.
-          </p>
-          <div class="ls-btns">
-            <a href="{{ route('home') }}" class="btn btn-primary">
-              <i class="fa-solid fa-house" aria-hidden="true"></i> Back to Home
-            </a>
-            <a href="{{ route('products') }}" class="btn btn-outline-primary">
-              <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> Shop Now
-            </a>
-          </div>
-        </div>
-        <div class="ls-art">
-          <div class="ls-ring">
-            <span class="ls-code" aria-hidden="true">404</span>
-          </div>
-          <p class="ls-title">Try these instead</p>
-          <ul class="ls-links">
-            @foreach([
-              ['fa-solid fa-gem', 'Necklace Sets'],
-              ['fa-regular fa-gem', 'Earrings'],
-              ['fa-solid fa-bed', 'Bedding'],
-              ['fa-solid fa-fire-flame-simple', 'Home Decor'],
-            ] as [$icon, $label])
-              <li>
-                <a href="{{ route('products') }}"><i class="{{ $icon }}" aria-hidden="true"></i> {{ $label }}</a>
-              </li>
-            @endforeach
-          </ul>
+      <div class="error-card">
+        <span class="err-code" aria-hidden="true">404</span>
+        <span class="status">Page Not Found</span>
+        <h1>This Page Has Wandered Off</h1>
+        <p class="msg">
+          The page you are looking for may have been moved or no longer
+          exists. Let us take you back to the Orizaa collection.
+        </p>
+
+        <div class="btn-grp">
+          <a href="index.html" class="btn btn-primary">
+            <i class="fa-solid fa-house" aria-hidden="true"></i> Back to
+            Home
+          </a>
+          <a href="all-product-listing.html" class="btn btn-outline-primary">
+            <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> Shop
+            Chikankari
+          </a>
         </div>
       </div>
     </div>
   </section>
+
 @endsection

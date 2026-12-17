@@ -9,7 +9,6 @@ use App\Models\OfferModal;
 use App\Models\SeoPage;
 use App\Models\Setting;
 use App\Models\Wishlist;
-use App\View\Composers\MenuComposer;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -71,6 +70,5 @@ class AppServiceProvider extends ServiceProvider
             $view->with($shared);
         });
 
-        View::composer('layouts.*', MenuComposer::class);
     }
 }
