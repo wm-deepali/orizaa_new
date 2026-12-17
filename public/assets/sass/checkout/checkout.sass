@@ -1,0 +1,1265 @@
+@import '../_var'
+
+$success: #2e7d32
+$success-bg: rgba(46, 125, 50, 0.08)
+$danger: #c0392b
+
+.checkout-secA
+  margin-top: calc( var(--headerheight) + 50px )
+  padding-bottom: 80px
+  @include media(1280)
+    padding-bottom: 74px
+  @include media(1024)
+   
+    padding-bottom: 65px
+  @include media(991)
+    margin-top: calc( var(--headerheight) + 50px )
+    padding-bottom: 55px
+  @include media(540)
+    margin-top: calc( var(--headerheight) + 50px )
+    padding-bottom: 50px
+
+  // ---------- top: steps + secure tag ----------
+  .co-top
+    position: relative
+    display: flex
+    align-items: center
+    justify-content: center
+    margin-bottom: 36px
+    padding: 14px 0
+    @include media(768)
+      flex-direction: column
+      gap: 12px
+      margin-bottom: 28px
+    @include media(540)
+      margin-bottom: 22px
+
+  .co-steps
+    display: flex
+    align-items: center
+    gap: 12px
+    margin: 0
+    padding: 8px 10px
+    list-style: none
+    background: var(--bg)
+    border: 1px solid var(--border)
+    border-radius: 50px
+    @include media(540)
+      gap: 6px
+      padding: 6px 8px
+    .step
+      display: flex
+      align-items: center
+      gap: 10px
+      color: var(--text)
+      font-family: $Poppins
+      font-size: 12px
+      font-weight: 500
+      text-transform: uppercase
+      letter-spacing: 0.14em
+      @include media(768)
+        font-size: 11px
+        letter-spacing: 0.1em
+      @include media(540)
+        gap: 6px
+        font-size: 10px
+        letter-spacing: 0.04em
+      span
+        font-size: inherit
+      & + .step::before
+        content: ""
+        display: block
+        width: 40px
+        height: 0
+        margin-right: 2px
+        border-top: 1px dashed var(--primary)
+        @include media(768)
+          width: 26px
+        @include media(540)
+          width: 12px
+      .step-link
+        display: flex
+        align-items: center
+        gap: 10px
+        color: inherit
+        @include media(540)
+          gap: 6px
+        &:hover
+          opacity: 0.8
+      .step-icon
+        display: grid
+        place-items: center
+        flex-shrink: 0
+        width: 34px
+        height: 34px
+        background: var(--white)
+        border: 1px solid var(--border)
+        border-radius: 50%
+        color: var(--text)
+        font-size: 12px
+        @include media(540)
+          width: 28px
+          height: 28px
+          font-size: 10px
+      &.is-active
+        color: var(--black)
+        font-weight: 600
+        .step-icon
+          background: var(--primary)
+          border-color: var(--primary)
+          color: var(--white)
+      &.is-done
+        color: var(--black)
+        .step-icon
+          border-color: var(--primary)
+          color: var(--primary)
+
+  .secure-tag
+    position: absolute
+    top: 50%
+    right: 0
+    display: inline-flex
+    align-items: center
+    gap: 8px
+    padding: 9px 16px
+    border: 1px dashed $success
+    border-radius: 50px
+    color: var(--black)
+    font-family: $Poppins
+    font-size: 12px
+    font-weight: 500
+    line-height: 1
+    transform: translateY(-50%)
+    @include media(1024)
+      position: static
+      transform: none
+    @include media(540)
+      padding: 8px 12px
+      font-size: 11px
+    i
+      color: $success
+      font-size: 14px
+
+  // ---------- heading ----------
+  .co-head
+    position: relative
+    margin-bottom: 40px
+    text-align: center
+    @include media(768)
+      margin-bottom: 30px
+    @include media(540)
+      margin-bottom: 24px
+    .eyebrow
+      display: inline-flex
+      align-items: center
+      gap: 12px
+      margin-bottom: 12px
+      color: var(--black)
+      font-family: $Poppins
+      font-size: 12px
+      font-weight: 600
+      text-transform: uppercase
+      letter-spacing: 0.3em
+      @include media(540)
+        font-size: 11px
+        letter-spacing: 0.2em
+      &::before, &::after
+        content: ""
+        width: 6px
+        height: 6px
+        background: var(--primary)
+        transform: rotate(45deg)
+    h1
+      margin: 0
+      font-size: 44px
+      line-height: 1.1
+      @include media(1280)
+        font-size: 40px
+      @include media(1024)
+        font-size: 36px
+      @include media(768)
+        font-size: 32px
+      @include media(540)
+        font-size: 28px
+    .back-link
+      position: absolute
+      top: 50%
+      left: 0
+      display: inline-flex
+      align-items: center
+      gap: 10px
+      padding: 11px 20px
+      background: var(--white)
+      border: 1px solid var(--primary)
+      border-radius: 50px
+      color: var(--primary)
+      font-family: $Poppins
+      font-size: 11px
+      font-weight: 500
+      text-transform: uppercase
+      letter-spacing: 0.14em
+      transform: translateY(-50%)
+      transition: all 0.3s ease
+      @include media(768)
+        position: static
+        margin-top: 16px
+        transform: none
+      @include media(540)
+        gap: 8px
+        padding: 10px 16px
+        font-size: 10px
+        letter-spacing: 0.1em
+      i
+        font-size: 12px
+        transition: transform 0.3s ease
+      &:hover
+        background: var(--primary)
+        color: var(--white)
+        i
+          transform: translateX(-5px)
+
+  // ---------- layout ----------
+  .co-layout
+    display: grid
+    grid-template-columns: minmax(0, 1fr) 410px
+    align-items: start
+    gap: 44px
+    @include media(1280)
+      grid-template-columns: minmax(0, 1fr) 380px
+      gap: 32px
+    @include media(1024)
+      grid-template-columns: minmax(0, 1fr) 340px
+      gap: 24px
+    @include media(991)
+      grid-template-columns: minmax(0, 1fr)
+      gap: 30px
+
+  .co-main
+    display: flex
+    flex-direction: column
+    gap: 20px
+    min-width: 0
+    @include media(540)
+      gap: 16px
+
+  // ---------- section cards ----------
+  .co-block
+    padding: 26px 28px 30px
+    background: var(--white)
+    border: 1px solid var(--border)
+    border-radius: 18px
+    @include media(1280)
+      padding: 24px 24px 28px
+    @include media(1024)
+      padding: 22px 20px 26px
+    @include media(540)
+      padding: 20px 14px 22px
+      border-radius: 14px
+
+  .co-row
+    display: flex
+    align-items: center
+    justify-content: space-between
+    flex-wrap: wrap
+    gap: 8px 16px
+    margin-bottom: 22px
+    padding-bottom: 16px
+    border-bottom: 1px dashed var(--border)
+    @include media(540)
+      margin-bottom: 18px
+      padding-bottom: 14px
+    .co-title
+      margin: 0
+
+  .co-title
+    display: flex
+    align-items: center
+    gap: 14px
+    margin: 0 0 22px
+    color: var(--black)
+    font-family: $Poppins
+    font-size: 13px
+    font-weight: 600
+    text-transform: uppercase
+    letter-spacing: 0.16em
+    @include media(1024)
+      letter-spacing: 0.12em
+    @include media(540)
+      gap: 10px
+      font-size: 12px
+      letter-spacing: 0.08em
+    .num
+      position: relative
+      display: grid
+      place-items: center
+      flex-shrink: 0
+      width: 32px
+      height: 32px
+      color: var(--white)
+      font-size: 12px
+      font-weight: 600
+      letter-spacing: 0
+      z-index: 1
+      @include media(540)
+        width: 28px
+        height: 28px
+        font-size: 11px
+      &::before
+        content: ""
+        position: absolute
+        inset: 0
+        z-index: -1
+        background: var(--primary)
+        border-radius: 8px
+        transform: rotate(45deg) scale(0.78)
+
+  .co-aside
+    margin: 0
+    color: var(--text)
+    font-family: $Poppins
+    font-size: 13px
+    @include media(540)
+      font-size: 12px
+    a
+      color: var(--primary)
+      font-size: inherit
+      font-weight: 600
+      text-decoration: underline
+      text-underline-offset: 3px
+
+  // ---------- fields (uses your global .form-group) ----------
+  .fields
+    display: grid
+    grid-template-columns: repeat(12, minmax(0, 1fr))
+    gap: 26px 18px
+    padding-top: 8px
+    @include media(1024)
+      gap: 24px 16px
+    @include media(540)
+      gap: 24px 14px
+
+  .s-12
+    grid-column: span 12
+  .s-7
+    grid-column: span 7
+    @include media(768)
+      grid-column: span 12
+  .s-6
+    grid-column: span 6
+    @include media(540)
+      grid-column: span 12
+  .s-5
+    grid-column: span 5
+    @include media(768)
+      grid-column: span 12
+  .s-4
+    grid-column: span 4
+    @include media(768)
+      grid-column: span 6
+    @include media(540)
+      grid-column: span 12
+
+  .form-group.has-prefix
+    .prefix
+      position: absolute
+      bottom: 0
+      left: 0
+      display: flex
+      align-items: center
+      height: calc( var(--inputsize) - var(--borderwidth) )
+      color: var(--black)
+      font-family: $Poppins
+      font-size: 16px
+      line-height: 1
+      pointer-events: none
+    input
+      padding-left: 44px
+    label
+      left: 44px
+    input:focus ~ label,
+    input:not(:placeholder-shown) ~ label
+      left: 0
+
+  .check
+    display: flex
+    align-items: center
+    gap: 10px
+    margin-top: 22px
+    cursor: pointer
+    @include media(540)
+      gap: 8px
+      margin-top: 18px
+    input
+      flex-shrink: 0
+      width: 17px
+      height: 17px
+      margin: 0
+      accent-color: var(--primary)
+      cursor: pointer
+    span
+      color: var(--text)
+      font-family: $Poppins
+      font-size: 13px
+      line-height: 1.4
+      @include media(540)
+        font-size: 12px
+
+  // ---------- address cards: 2 per row ----------
+  .addr-list
+    display: grid
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+    align-items: stretch
+    gap: 14px
+    @include media(1024)
+      grid-template-columns: minmax(0, 1fr)
+    @include media(991)
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+    @include media(640)
+      grid-template-columns: minmax(0, 1fr)
+      gap: 12px
+
+  .addr-card
+    position: relative
+    display: grid
+    grid-template-rows: 1fr auto auto
+    min-width: 0
+    overflow: hidden
+    background: var(--white)
+    border: 1px solid var(--border)
+    border-radius: 16px
+    transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease
+    &:hover
+      border-color: var(--primary)
+    &:has(.addr-radio:checked)
+      background: var(--bg)
+      border-color: var(--primary)
+      box-shadow: rgba(149, 157, 165, 0.16) 0 10px 26px
+    // editing a card gives it the whole row so the form has space
+    &:has(.edit-toggle:checked)
+      grid-column: 1 / -1
+      border-color: var(--primary)
+    .addr-radio,
+    .edit-toggle
+      position: absolute
+      top: 0
+      left: 0
+      width: 1px
+      height: 1px
+      opacity: 0
+      pointer-events: none
+
+    .addr-body
+      position: relative
+      display: flex
+      align-items: flex-start
+      gap: 14px
+      padding: 20px 52px 18px 18px
+      cursor: pointer
+      @include media(540)
+        gap: 12px
+        padding: 18px 48px 16px 14px
+
+    .addr-ico
+      display: grid
+      place-items: center
+      flex-shrink: 0
+      width: 42px
+      height: 42px
+      background: var(--bg)
+      border: 1px solid var(--primary)
+      border-radius: 12px
+      color: var(--primary)
+      font-size: 15px
+      transition: all 0.3s ease
+      @include media(540)
+        width: 38px
+        height: 38px
+        font-size: 13px
+    .addr-radio:checked ~ .addr-body .addr-ico
+      background: var(--primary)
+      color: var(--white)
+
+    .radio-dot
+      position: absolute
+      top: 18px
+      right: 18px
+      width: 20px
+      height: 20px
+      background: var(--white)
+      border: 2px solid var(--border)
+      border-radius: 50%
+      transition: border-color 0.3s ease
+      @include media(540)
+        top: 16px
+        right: 14px
+      &::after
+        content: ""
+        position: absolute
+        inset: 3px
+        background: var(--primary)
+        border-radius: 50%
+        transform: scale(0)
+        transition: transform 0.3s ease
+    .addr-radio:checked ~ .addr-body .radio-dot
+      border-color: var(--primary)
+      &::after
+        transform: scale(1)
+    .addr-radio:focus-visible ~ .addr-body .radio-dot
+      box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.1)
+
+    .addr-info
+      display: flex
+      flex-direction: column
+      gap: 4px
+      min-width: 0
+
+    .addr-top
+      display: flex
+      align-items: center
+      flex-wrap: wrap
+      gap: 8px
+      @include media(540)
+        gap: 6px
+      strong
+        color: var(--black)
+        font-family: $Poppins
+        font-size: 15px
+        font-weight: 600
+        @include media(540)
+          font-size: 14px
+
+    .tag
+      padding: 4px 10px
+      background: var(--white)
+      border: 1px solid var(--border)
+      border-radius: 50px
+      color: var(--text)
+      font-family: $Poppins
+      font-size: 10px
+      font-weight: 600
+      line-height: 1
+      text-transform: uppercase
+      letter-spacing: 0.12em
+      &.tag-default
+        background: var(--primary)
+        border-color: var(--primary)
+        color: var(--white)
+
+    .addr-line
+      color: var(--text)
+      font-family: $Poppins
+      font-size: 13px
+      line-height: 1.55
+      @include media(540)
+        font-size: 12px
+
+    .addr-phone
+      display: flex
+      align-items: center
+      gap: 8px
+      margin-top: 4px
+      color: var(--black)
+      font-family: $Poppins
+      font-size: 13px
+      @include media(540)
+        gap: 6px
+        font-size: 12px
+      i
+        color: var(--primary)
+        font-size: 11px
+
+    // footer bar of the card
+    .addr-edit
+      display: flex
+      align-items: center
+      justify-content: center
+      gap: 8px
+      padding: 13px 16px
+      border-top: 1px dashed var(--border)
+      color: var(--text)
+      font-family: $Poppins
+      font-size: 11px
+      font-weight: 600
+      line-height: 1
+      text-transform: uppercase
+      letter-spacing: 0.14em
+      cursor: pointer
+      transition: all 0.3s ease
+      @include media(540)
+        font-size: 10px
+        letter-spacing: 0.1em
+      i
+        font-size: 10px
+      &:hover
+        background: var(--white)
+        color: var(--primary)
+    .edit-toggle:focus-visible + .addr-edit,
+    .edit-toggle:checked + .addr-edit
+      background: var(--primary)
+      border-top-color: var(--primary)
+      color: var(--white)
+
+    .addr-form
+      display: none
+      margin: 22px 18px 20px
+      @include media(768)
+        margin: 20px 16px 18px
+      @include media(540)
+        margin: 18px 14px 16px
+      h3
+        margin: 0 0 8px
+        color: var(--black)
+        font-family: $Poppins
+        font-size: 12px
+        font-weight: 600
+        text-transform: uppercase
+        letter-spacing: 0.16em
+        @include media(540)
+          letter-spacing: 0.1em
+    .edit-toggle:checked ~ .addr-form
+      display: block
+
+  // "deliver to a new address" is a dashed full-width tile
+  .addr-card.addr-new
+    grid-column: 1 / -1
+    grid-template-rows: auto auto
+    background: transparent
+    border-style: dashed
+    border-color: var(--primary)
+    &:has(.addr-radio:checked)
+      background: var(--bg)
+      border-style: solid
+    .addr-top strong
+      color: var(--primary)
+    .addr-radio:checked ~ .addr-form
+      display: block
+      margin-top: 4px
+
+  // ---------- address type chips ----------
+  .type-group
+    margin: 22px 0 0
+    padding: 0
+    border: 0
+    legend
+      margin: 0 0 10px
+      padding: 0
+      color: var(--text)
+      font-family: $Poppins
+      font-size: 11px
+      font-weight: 600
+      text-transform: uppercase
+      letter-spacing: 0.16em
+      @include media(540)
+        font-size: 10px
+        letter-spacing: 0.12em
+    .type-options
+      display: flex
+      flex-wrap: wrap
+      gap: 10px
+      @include media(540)
+        gap: 8px
+    .type-chip
+      position: relative
+      display: block
+      input
+        position: absolute
+        width: 1px
+        height: 1px
+        opacity: 0
+      span
+        display: flex
+        align-items: center
+        justify-content: center
+        gap: 8px
+        height: 42px
+        padding: 0 22px
+        background: var(--white)
+        border: 1px solid var(--border)
+        border-radius: 50px
+        color: var(--text)
+        font-family: $Poppins
+        font-size: 12px
+        font-weight: 500
+        text-transform: uppercase
+        letter-spacing: 0.1em
+        cursor: pointer
+        transition: all 0.3s ease
+        @include media(540)
+          gap: 6px
+          height: 40px
+          padding: 0 16px
+          font-size: 11px
+          letter-spacing: 0.06em
+        i
+          font-size: 12px
+      &:hover span
+        border-color: var(--primary)
+      input:checked + span
+        background: var(--primary)
+        border-color: var(--primary)
+        color: var(--white)
+      input:focus-visible + span
+        box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.1)
+
+  .form-actions
+    display: flex
+    align-items: center
+    flex-wrap: wrap
+    gap: 12px
+    margin-top: 24px
+    @include media(540)
+      gap: 10px
+      margin-top: 20px
+    .btn
+      min-height: 46px
+      padding: 0 26px
+      cursor: pointer
+      @include media(540)
+        flex: 1
+        padding: 0 16px
+
+  // ---------- delivery method: date tickets ----------
+  .method-list
+    display: grid
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+    gap: 14px
+    @include media(1024)
+      grid-template-columns: minmax(0, 1fr)
+    @include media(991)
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+    @include media(768)
+      gap: 12px
+    @include media(640)
+      grid-template-columns: minmax(0, 1fr)
+
+  .method
+    position: relative
+    display: block
+    cursor: pointer
+    input
+      position: absolute
+      width: 1px
+      height: 1px
+      opacity: 0
+
+    .method-body
+      position: relative
+      display: flex
+      align-items: center
+      gap: 16px
+      height: 100%
+      padding: 14px 48px 14px 14px
+      background: var(--white)
+      border: 1px solid var(--border)
+      border-radius: 16px
+      transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease
+      @include media(540)
+        gap: 12px
+        padding: 12px 44px 12px 12px
+    &:hover .method-body
+      border-color: var(--primary)
+
+    // date block
+    .method-date
+      display: flex
+      flex-direction: column
+      align-items: center
+      justify-content: center
+      flex-shrink: 0
+      gap: 2px
+      width: 68px
+      height: 78px
+      background: var(--bg)
+      border: 1px dashed var(--primary)
+      border-radius: 12px
+      font-family: $Poppins
+      transition: all 0.3s ease
+      @include media(540)
+        width: 60px
+        height: 70px
+      small
+        color: var(--text)
+        font-size: 10px
+        font-weight: 600
+        line-height: 1
+        text-transform: uppercase
+        letter-spacing: 0.16em
+      b
+        color: var(--black)
+        font-size: 26px
+        font-weight: 500
+        line-height: 1.1
+        @include media(540)
+          font-size: 23px
+      em
+        color: var(--primary)
+        font-size: 11px
+        font-style: normal
+        font-weight: 600
+        line-height: 1
+        text-transform: uppercase
+        letter-spacing: 0.1em
+
+    .method-text
+      display: flex
+      flex-direction: column
+      align-items: flex-start
+      flex: 1
+      gap: 3px
+      min-width: 0
+      strong
+        color: var(--black)
+        font-family: $Poppins
+        font-size: 14px
+        font-weight: 600
+        @include media(540)
+          font-size: 13px
+      small
+        color: var(--text)
+        font-family: $Poppins
+        font-size: 12px
+        @include media(540)
+          font-size: 11px
+
+    .method-price
+      display: inline-block
+      margin-top: 6px
+      padding: 6px 12px
+      border: 1px dashed var(--primary)
+      border-radius: 50px
+      color: var(--primary)
+      font-family: $Poppins
+      font-size: 12px
+      font-weight: 600
+      line-height: 1
+      @include media(540)
+        font-size: 11px
+      &.is-free
+        border-color: $success
+        color: $success
+
+    .radio-dot
+      position: absolute
+      top: 14px
+      right: 14px
+      width: 20px
+      height: 20px
+      background: var(--white)
+      border: 2px solid var(--border)
+      border-radius: 50%
+      transition: border-color 0.3s ease
+      &::after
+        content: ""
+        position: absolute
+        inset: 3px
+        background: var(--primary)
+        border-radius: 50%
+        transform: scale(0)
+        transition: transform 0.3s ease
+
+    // selected state
+    input:checked + .method-body
+      background: var(--bg)
+      border-color: var(--primary)
+      box-shadow: rgba(149, 157, 165, 0.16) 0 10px 26px
+      .radio-dot
+        border-color: var(--primary)
+        &::after
+          transform: scale(1)
+      .method-date
+        background: var(--primary)
+        border-style: solid
+        border-color: var(--primary)
+        small, b, em
+          color: var(--white)
+    input:focus-visible + .method-body
+      box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.1)
+
+  // ---------- RIGHT SIDE: summary panel ----------
+  .co-summary
+    position: sticky
+    top: calc( var(--headerheight) + 20px )
+    display: flex
+    flex-direction: column
+    min-width: 0
+    overflow: hidden
+    background: var(--white)
+    border: 1px solid var(--border)
+    border-top: 3px solid var(--primary)
+    border-radius: 22px
+    box-shadow: rgba(60, 30, 45, 0.08) 0 18px 44px
+    @include media(991)
+      position: static
+    @include media(540)
+      border-radius: 18px
+
+  .sum-head
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 12px
+    padding: 18px 24px
+    background: var(--bg)
+    border-bottom: 1px dashed var(--primary)
+    @include media(1280)
+      padding: 16px 20px
+    @include media(540)
+      padding: 14px 16px
+    h4
+      display: inline-flex
+      align-items: center
+      gap: 12px
+      margin: 0
+      color: var(--black)
+      font-family: $Poppins
+      font-size: 13px
+      font-weight: 600
+      text-transform: uppercase
+      letter-spacing: 0.22em
+      @include media(540)
+        font-size: 12px
+        letter-spacing: 0.14em
+      &::before
+        content: ""
+        width: 6px
+        height: 6px
+        background: var(--primary)
+        transform: rotate(45deg)
+    a
+      padding: 6px 14px
+      background: var(--white)
+      border: 1px solid var(--primary)
+      border-radius: 50px
+      color: var(--primary)
+      font-family: $Poppins
+      font-size: 11px
+      font-weight: 600
+      line-height: 1
+      text-transform: uppercase
+      letter-spacing: 0.1em
+      transition: all 0.3s ease
+      &:hover
+        background: var(--primary)
+        color: var(--white)
+
+  .box
+    padding: 24px
+    @include media(1280)
+      padding: 22px 20px
+    @include media(540)
+      padding: 20px 16px
+    h5
+      display: flex
+      align-items: center
+      gap: 10px
+      margin: 0
+      color: var(--black)
+      font-family: $Poppins
+      font-size: 12px
+      font-weight: 600
+      text-transform: uppercase
+      letter-spacing: 0.18em
+      @include media(540)
+        font-size: 11px
+        letter-spacing: 0.12em
+      span
+        color: var(--text)
+        font-size: 12px
+        font-weight: 400
+        text-transform: none
+        letter-spacing: 0
+
+  .box-head
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 12px
+    margin-bottom: 18px
+    @include media(540)
+      margin-bottom: 16px
+
+  .mini-list
+    display: flex
+    flex-direction: column
+    gap: 14px
+    margin: 0 0 16px
+    padding: 0 0 18px
+    list-style: none
+    border-bottom: 1px dashed var(--border)
+    @include media(540)
+      gap: 12px
+      padding-bottom: 16px
+    li
+      display: flex
+      align-items: center
+      gap: 14px
+      @include media(1024)
+        gap: 12px
+    .mini-img
+      position: relative
+      flex-shrink: 0
+      width: 56px
+      @include media(540)
+        width: 50px
+      img
+        display: block
+        width: 100%
+        aspect-ratio: 3 / 4
+        object-fit: cover
+        object-position: top center
+        background: var(--bg)
+        border: 1px solid var(--border)
+        border-radius: 10px
+      b
+        position: absolute
+        top: -7px
+        right: -7px
+        display: grid
+        place-items: center
+        min-width: 20px
+        height: 20px
+        padding: 0 5px
+        background: var(--primary)
+        border: 2px solid var(--white)
+        border-radius: 999px
+        color: var(--white)
+        font-family: $Poppins
+        font-size: 10px
+        font-weight: 600
+    .mini-text
+      display: flex
+      flex-direction: column
+      flex: 1
+      gap: 3px
+      min-width: 0
+      strong
+        display: -webkit-box
+        overflow: hidden
+        color: var(--black)
+        font-family: $Poppins
+        font-size: 13px
+        font-weight: 500
+        line-height: 1.4
+        -webkit-line-clamp: 2
+        -webkit-box-orient: vertical
+        @include media(540)
+          font-size: 12px
+      small
+        color: var(--text)
+        font-family: $Poppins
+        font-size: 12px
+        @include media(540)
+          font-size: 11px
+    .mini-price
+      color: var(--black)
+      font-family: $Poppins
+      font-size: 13px
+      font-weight: 600
+      @include media(540)
+        font-size: 12px
+
+  .rows
+    margin: 0
+    .row
+      display: flex
+      align-items: baseline
+      gap: 10px
+      padding: 6px 0
+      color: var(--text)
+      font-family: $Poppins
+      font-size: 14px
+      @include media(540)
+        font-size: 13px
+      dt
+        margin: 0
+      dd
+        flex-shrink: 0
+        margin: 0 0 0 auto
+        color: var(--black)
+        text-align: right
+        del
+          margin-right: 6px
+          color: var(--text)
+          font-size: 12px
+          opacity: 0.7
+        &.is-green
+          color: $success
+          font-weight: 500
+      &.is-green dd
+        color: $success
+    .row-total
+      align-items: center
+      justify-content: space-between
+      margin-top: 14px
+      padding: 16px 18px
+      background: var(--bg)
+      border: 1px dashed var(--text)
+      border-radius: 14px
+      color: var(--black)
+      font-size: 13px
+      font-weight: 600
+      text-transform: uppercase
+      letter-spacing: 0.12em
+      @include media(540)
+        padding: 14px
+        font-size: 12px
+      dt
+        small
+          display: block
+          margin-top: 4px
+          color: var(--text)
+          font-size: 10px
+          font-weight: 400
+          text-transform: none
+          letter-spacing: 0.04em
+      dd
+        color: var(--black)
+        font-size: 26px
+        font-weight: 500
+        letter-spacing: 0
+        @include media(540)
+          font-size: 22px
+
+  .save-chip
+    display: flex
+    align-items: center
+    justify-content: center
+    gap: 10px
+    margin: 16px 0
+    padding: 10px 14px
+    background: $success-bg
+    border: 1px dashed $success
+    border-radius: 50px
+    color: $success
+    font-family: $Poppins
+    font-size: 13px
+    font-weight: 600
+    @include media(540)
+      font-size: 12px
+
+  .place-btn
+    display: flex
+    align-items: center
+    justify-content: center
+    gap: 10px
+    width: 100%
+    @include media(991)
+      display: none
+    i
+      transition: transform 0.3s ease
+    &:hover i
+      transform: translateX(5px)
+
+  .terms-note
+    margin: 14px 0 0
+    color: var(--text)
+    font-family: $Poppins
+    font-size: 12px
+    line-height: 1.6
+    text-align: center
+    @include media(991)
+      margin-top: 0
+    @include media(540)
+      font-size: 11px
+    a
+      color: var(--black)
+      font-size: inherit
+      text-decoration: underline
+      text-underline-offset: 3px
+      transition: color 0.3s ease
+      &:hover
+        color: var(--primary)
+
+  // help link: slim footer row of the panel
+  .co-help
+    display: flex
+    align-items: center
+    gap: 12px
+    padding: 14px 24px
+    background: var(--bg)
+    border-top: 1px solid var(--border)
+    color: var(--text)
+    font-family: $Poppins
+    font-size: 13px
+    line-height: 1.4
+    transition: background 0.3s ease
+    @include media(1280)
+      padding: 14px 20px
+    @include media(540)
+      gap: 10px
+      padding: 12px 16px
+      font-size: 12px
+    i
+      flex-shrink: 0
+      color: $success
+      font-size: 22px
+      &.go
+        margin-left: auto
+        color: var(--primary)
+        font-size: 13px
+        transition: transform 0.3s ease
+    span
+      font-size: inherit
+    b
+      color: var(--black)
+      font-size: inherit
+      font-weight: 600
+    &:hover
+      background: var(--white)
+      .go
+        transform: translateX(5px)
+
+  // ---------- mobile sticky bar ----------
+  .co-bar
+    display: none
+    @include media(991)
+      position: sticky
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px))
+      z-index: 50
+      display: flex
+      align-items: center
+      gap: 16px
+      margin-top: 24px
+      padding: 10px 10px 10px 22px
+      background: var(--white)
+      border: 1px solid var(--primary)
+      border-radius: 60px
+      box-shadow: rgba(60, 30, 45, 0.16) 0 12px 36px
+      transition: bottom 0.3s ease
+      &.is-lifted
+        bottom: calc(75px + env(safe-area-inset-bottom, 0px))
+    @include media(540)
+      gap: 12px
+      margin-top: 20px
+      padding: 8px 8px 8px 18px
+    .bar-total
+      display: flex
+      flex-direction: column
+      flex-shrink: 0
+      gap: 3px
+      span
+        color: var(--text)
+        font-family: $Poppins
+        font-size: 10px
+        font-weight: 600
+        line-height: 1
+        text-transform: uppercase
+        letter-spacing: 0.16em
+      strong
+        color: var(--black)
+        font-size: 21px
+        font-weight: 500
+        line-height: 1.1
+        @include media(540)
+          font-size: 19px
+    .btn
+      display: flex
+      align-items: center
+      justify-content: center
+      flex: 1
+      gap: 8px
+      min-width: 0
+      white-space: nowrap
+      @include media(540)
+        padding-left: 12px
+        padding-right: 12px

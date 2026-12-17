@@ -1,0 +1,2241 @@
+@import '../_var'
+
+$maroon-dark: #3a0508
+$maroon-tint: #f8eced
+
+.about-secA
+  padding: 90px 0 80px
+  @include media(1280)
+    padding: 80px 0 70px
+  @include media(1024)
+    padding: 70px 0 64px
+  @include media(991)
+    padding: 60px 0 56px
+  @include media(768)
+    padding: 50px 0
+  @include media(540)
+    padding: 40px 0
+  background: var(--white)
+  .about-hero
+    display: grid
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr)
+    @include media(991)
+      grid-template-columns: 1fr
+    align-items: center
+    gap: 90px
+    @include media(1280)
+      gap: 60px
+    @include media(1024)
+      gap: 50px
+    @include media(991)
+      gap: 44px
+    @include media(768)
+      gap: 40px
+    @include media(540)
+      gap: 34px
+  .about-hero-text
+    @include media(991)
+      text-align: center
+    .heading
+      max-width: 560px
+      margin: 0 0 28px
+      @include media(991)
+        margin: 0 auto 24px
+      @include media(540)
+        margin: 0 auto 20px
+      text-align: left
+      @include media(991)
+        text-align: center
+      &::after
+        display: none
+      p
+        font-size: 16px
+        @include media(1024)
+          font-size: 15px
+        @include media(768)
+          font-size: 14px
+        @include media(540)
+          font-size: 13px
+        line-height: 1.8
+    .btn-group
+      display: flex
+      @include media(540)
+        flex-direction: column
+      flex-wrap: wrap
+      gap: 14px
+      @include media(540)
+        gap: 10px
+      @include media(991)
+        justify-content: center
+      .btn
+        @include media(540)
+          width: 100%
+          justify-content: center
+  .about-hero-img
+    position: relative
+    height: 600px
+    @include media(1280)
+      height: 540px
+    @include media(1024)
+      height: 500px
+    @include media(991)
+      height: 440px
+    @include media(768)
+      height: 400px
+    @include media(540)
+      height: 340px
+    @include media(991)
+      max-width: 520px
+    @include media(768)
+      max-width: 460px
+    margin: 0 16px 0 0
+    @include media(991)
+      margin: 0 auto
+    @include media(540)
+      margin: 0 12px 0 0
+    &::before
+      content: ""
+      position: absolute
+      inset: 0
+      border: 1px solid var(--primary)
+      border-radius: 26px
+      @include media(540)
+        border-radius: 18px
+      transform: translate(16px, 16px)
+      @include media(1024)
+        transform: translate(14px, 14px)
+      @include media(768)
+        transform: translate(12px, 12px)
+      @include media(540)
+        transform: translate(10px, 10px)
+      pointer-events: none
+    img
+      position: relative
+      z-index: 1
+      display: block
+      width: 100%
+      height: 100%
+      object-fit: cover
+      object-position: center top
+      border-radius: 26px
+      @include media(540)
+        border-radius: 18px
+    .img-tag
+      position: absolute
+      left: -30px
+      @include media(1280)
+        left: -20px
+      @include media(991)
+        left: 16px
+      @include media(540)
+        left: 10px
+      bottom: 40px
+      @include media(991)
+        bottom: 20px
+      @include media(540)
+        bottom: 14px
+      z-index: 2
+      display: flex
+      align-items: center
+      gap: 12px
+      @include media(540)
+        gap: 10px
+      padding: 14px 22px 14px 18px
+      @include media(768)
+        padding: 12px 18px 12px 14px
+      @include media(540)
+        padding: 10px 14px 10px 12px
+      background: var(--white)
+      border-radius: 12px
+      box-shadow: rgba(149, 157, 165, 0.25) 0 10px 30px
+      .tag-gem
+        flex: 0 0 auto
+        width: 7px
+        height: 7px
+        background: var(--primary)
+        transform: rotate(45deg)
+      .tag-text
+        display: flex
+        flex-direction: column
+        gap: 3px
+        b
+          color: var(--black)
+          font-family: $Poppins
+          font-size: 13px
+          @include media(540)
+            font-size: 12px
+          font-weight: 600
+          line-height: 1.2
+        small
+          color: var(--text)
+          font-family: $Poppins
+          font-size: 11px
+          @include media(540)
+            font-size: 10px
+          line-height: 1.2
+  .intro-stats
+    display: grid
+    grid-template-columns: repeat(4, minmax(0, 1fr))
+    @include media(768)
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+    margin: 80px 0 0
+    @include media(1280)
+      margin: 70px 0 0
+    @include media(1024)
+      margin: 64px 0 0
+    @include media(991)
+      margin: 60px 0 0
+    @include media(768)
+      margin: 44px 0 0
+    @include media(540)
+      margin: 36px 0 0
+    padding: 0
+    list-style: none
+    background: var(--white)
+    border: 1px solid var(--border)
+    border-radius: 20px
+    @include media(768)
+      border-radius: 16px
+    @include media(540)
+      border-radius: 14px
+    box-shadow: rgba(149, 157, 165, 0.18) 0 16px 44px
+    overflow: hidden
+    li
+      position: relative
+      padding: 34px 16px 30px
+      @include media(1280)
+        padding: 30px 14px 26px
+      @include media(1024)
+        padding: 28px 12px 24px
+      @include media(768)
+        padding: 26px 12px 22px
+      @include media(540)
+        padding: 22px 10px 18px
+      text-align: center
+      border-left: 1px solid var(--border)
+      &:first-child
+        border-left: 0
+      @include media(768)
+        &:nth-child(odd)
+          border-left: 0
+        &:nth-child(n + 3)
+          border-top: 1px solid var(--border)
+      &::before
+        content: ""
+        position: absolute
+        top: 14px
+        left: 50%
+        width: 6px
+        height: 6px
+        margin-left: -3px
+        background: var(--primary)
+        transform: rotate(45deg)
+      b
+        display: block
+        margin-top: 8px
+        color: var(--primary)
+        font-size: 44px
+        @include media(1280)
+          font-size: 38px
+        @include media(1024)
+          font-size: 36px
+        @include media(768)
+          font-size: 34px
+        @include media(540)
+          font-size: 30px
+        font-weight: 500
+        line-height: 1
+      span
+        display: block
+        margin-top: 12px
+        @include media(540)
+          margin-top: 10px
+        color: var(--text)
+        font-family: $Poppins
+        font-size: 11px
+        @include media(540)
+          font-size: 10px
+        font-weight: 600
+        text-transform: uppercase
+        letter-spacing: 0.16em
+        @include media(768)
+          letter-spacing: 0.12em
+        @include media(540)
+          letter-spacing: 0.1em
+
+.about-secB
+  position: relative
+  padding: 90px 0
+  @include media(1280)
+    padding: 80px 0
+  @include media(1024)
+    padding: 70px 0
+  @include media(991)
+    padding: 64px 0
+  @include media(768)
+    padding: 50px 0
+  @include media(540)
+    padding: 40px 0
+  background: var(--bg)
+  overflow: hidden
+  .who-grid
+    display: grid
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
+    @include media(991)
+      grid-template-columns: 1fr
+    align-items: center
+    gap: 100px
+    @include media(1280)
+      gap: 64px
+    @include media(1024)
+      gap: 50px
+    @include media(991)
+      gap: 56px
+    @include media(768)
+      gap: 44px
+    @include media(540)
+      gap: 36px
+  .who-media
+    position: relative
+    height: 640px
+    @include media(1280)
+      height: 580px
+    @include media(1024)
+      height: 540px
+    @include media(991)
+      height: 580px
+    @include media(768)
+      height: 520px
+    @include media(540)
+      height: 440px
+    padding-top: 16px
+    @include media(991)
+      max-width: 520px
+      margin: 0 auto
+      width: 100%
+  .who-main
+    position: relative
+    width: 76%
+    height: 100%
+    margin: 0
+    &::before
+      content: ""
+      position: absolute
+      top: -16px
+      @include media(540)
+        top: -10px
+      right: -14px
+      @include media(540)
+        right: -8px
+      bottom: 0
+      left: -14px
+      @include media(540)
+        left: -8px
+      border: 1px solid var(--primary)
+      border-bottom: 0
+      border-radius: 999px 999px 0 0
+      pointer-events: none
+    img
+      position: relative
+      display: block
+      width: 100%
+      height: 100%
+      object-fit: cover
+      object-position: center top
+      border-radius: 999px 999px 0 0
+  .who-sub
+    position: absolute
+    right: 0
+    bottom: 40px
+    @include media(540)
+      bottom: 30px
+    z-index: 2
+    width: 46%
+    height: 280px
+    @include media(1280)
+      height: 250px
+    @include media(1024)
+      height: 230px
+    @include media(991)
+      height: 260px
+    @include media(768)
+      height: 240px
+    @include media(540)
+      height: 190px
+    margin: 0
+    border: 8px solid var(--white)
+    @include media(768)
+      border-width: 6px
+    border-radius: 18px
+    @include media(540)
+      border-radius: 14px
+    overflow: hidden
+    box-shadow: rgba(149, 157, 165, 0.3) 0 16px 40px
+    img
+      display: block
+      width: 100%
+      height: 100%
+      object-fit: cover
+      object-position: center
+  .who-seal
+    position: absolute
+    left: -12px
+    @include media(1280)
+      left: -8px
+    @include media(540)
+      left: -4px
+    bottom: 72px
+    @include media(768)
+      bottom: 64px
+    @include media(540)
+      bottom: 56px
+    z-index: 3
+    display: flex
+    flex-direction: column
+    align-items: center
+    gap: 3px
+    width: 116px
+    @include media(1024)
+      width: 106px
+    @include media(768)
+      width: 100px
+    @include media(540)
+      width: 94px
+    height: 116px
+    @include media(1024)
+      height: 106px
+    @include media(768)
+      height: 100px
+    @include media(540)
+      height: 94px
+    padding-top: 18px
+    @include media(1024)
+      padding-top: 16px
+    @include media(540)
+      padding-top: 14px
+    background: var(--white)
+    border: 1px solid var(--border)
+    border-radius: 50%
+    box-shadow: rgba(149, 157, 165, 0.3) 0 12px 32px
+    color: var(--primary)
+    text-align: center
+    svg
+      display: block
+      width: 34px
+      @include media(540)
+        width: 28px
+      height: 17px
+      @include media(540)
+        height: 14px
+    b
+      color: var(--black)
+      font-family: $Poppins
+      font-size: 12px
+      @include media(540)
+        font-size: 11px
+      font-weight: 600
+      letter-spacing: 0.06em
+      line-height: 1.2
+    small
+      color: var(--text)
+      font-family: $Poppins
+      font-size: 10px
+      font-weight: 500
+      text-transform: uppercase
+      letter-spacing: 0.14em
+      @include media(540)
+        letter-spacing: 0.08em
+  .who-text
+    position: relative
+    @include media(991)
+      text-align: center
+    &::before
+      content: ""
+      position: absolute
+      inset: -40px -60px -40px -40px
+      @include media(991)
+        inset: -20px
+      @include media(540)
+        inset: -10px
+      background-image: linear-gradient(45deg, var(--primary) 1px, transparent 1px), linear-gradient(-45deg, var(--primary) 1px, transparent 1px)
+      background-size: 34px 34px
+      @include media(540)
+        background-size: 26px 26px
+      opacity: 0.07
+      -webkit-mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%)
+      mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%)
+      pointer-events: none
+    > *
+      position: relative
+    .heading
+      max-width: 540px
+      margin: 0 0 28px
+      @include media(991)
+        margin: 0 auto 24px
+      @include media(540)
+        margin: 0 auto 20px
+      text-align: left
+      @include media(991)
+        text-align: center
+      &::after
+        display: none
+      p
+        font-size: 16px
+        @include media(1024)
+          font-size: 15px
+        @include media(768)
+          font-size: 14px
+        @include media(540)
+          font-size: 13px
+        line-height: 1.8
+  .who-quote
+    max-width: 520px
+    margin: 0 0 30px
+    @include media(991)
+      margin: 0 auto 28px
+    @include media(540)
+      margin: 0 auto 24px
+    padding: 4px 0 4px 22px
+    @include media(540)
+      padding: 4px 0 4px 16px
+    border-left: 2px solid var(--primary)
+    color: var(--black)
+    font-size: 22px
+    @include media(1024)
+      font-size: 20px
+    @include media(768)
+      font-size: 19px
+    @include media(540)
+      font-size: 18px
+    font-style: italic
+    line-height: 1.5
+    @include media(991)
+      text-align: left
+  .who-points
+    display: flex
+    flex-wrap: wrap
+    @include media(991)
+      justify-content: center
+    gap: 10px 26px
+    @include media(1024)
+      gap: 10px 22px
+    @include media(768)
+      gap: 10px 20px
+    @include media(540)
+      gap: 8px 16px
+    margin: 0
+    padding: 22px 0 0
+    @include media(540)
+      padding: 18px 0 0
+    list-style: none
+    border-top: 1px solid var(--border)
+    li
+      display: flex
+      align-items: center
+      gap: 10px
+      @include media(540)
+        gap: 8px
+      color: var(--black)
+      font-family: $Poppins
+      font-size: 12px
+      @include media(768)
+        font-size: 11px
+      @include media(540)
+        font-size: 10px
+      font-weight: 500
+      text-transform: uppercase
+      letter-spacing: 0.12em
+      @include media(540)
+        letter-spacing: 0.1em
+      &::before
+        content: ""
+        flex: 0 0 auto
+        width: 5px
+        height: 5px
+        background: var(--primary)
+        transform: rotate(45deg)
+
+.about-secC
+  position: relative
+  padding: 110px 0
+  @include media(1280)
+    padding: 100px 0
+  @include media(1024)
+    padding: 90px 0
+  @include media(991)
+    padding: 80px 0
+  @include media(768)
+    padding: 60px 0
+  @include media(540)
+    padding: 50px 0
+  overflow: hidden
+  isolation: isolate
+  .phil-bg
+    position: absolute
+    inset: 0
+    z-index: -2
+    margin: 0
+    img
+      display: block
+      width: 100%
+      height: 100%
+      object-fit: cover
+      object-position: center
+  &::before
+    content: ""
+    position: absolute
+    inset: 0
+    z-index: -1
+    background: linear-gradient(135deg, rgba(58, 5, 8, 0.92) 0%, rgba(58, 5, 8, 0.78) 55%, rgba(58, 5, 8, 0.88) 100%)
+  .phil-panel
+    position: relative
+    padding: 70px 50px 60px
+    @include media(1280)
+      padding: 64px 44px 56px
+    @include media(1024)
+      padding: 54px 28px 46px
+    @include media(991)
+      padding: 48px 24px 40px
+    @include media(768)
+      padding: 44px 22px 38px
+    @include media(540)
+      padding: 38px 16px 34px
+    border: 1px solid rgba(255, 255, 255, 0.35)
+    border-radius: 24px
+    @include media(768)
+      border-radius: 20px
+    @include media(540)
+      border-radius: 16px
+    text-align: center
+  .phil-ornament
+    display: block
+    width: 60px
+    @include media(540)
+      width: 48px
+    height: 30px
+    @include media(540)
+      height: 24px
+    margin: 0 auto 18px
+    @include media(540)
+      margin: 0 auto 14px
+    color: var(--white)
+  .heading
+    max-width: 640px
+    margin: 0 auto 50px
+    @include media(1024)
+      margin: 0 auto 44px
+    @include media(768)
+      margin: 0 auto 32px
+    @include media(540)
+      margin: 0 auto 26px
+    span
+      color: var(--white)
+      &::before, &::after
+        background: var(--white)
+    h3
+      color: var(--white)
+      span
+        color: rgba(255, 255, 255, 0.78)
+    p
+      color: rgba(255, 255, 255, 0.85)
+      font-size: 16px
+      @include media(1024)
+        font-size: 15px
+      @include media(768)
+        font-size: 14px
+      @include media(540)
+        font-size: 13px
+      line-height: 1.8
+  .phil-list
+    display: grid
+    grid-template-columns: repeat(4, minmax(0, 1fr))
+    @include media(991)
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+    @include media(540)
+      grid-template-columns: 1fr
+    margin: 0
+    padding: 0
+    list-style: none
+    text-align: left
+    li
+      padding: 4px 28px 8px
+      @include media(1280)
+        padding: 4px 22px 8px
+      @include media(1024)
+        padding: 4px 18px 8px
+      @include media(991)
+        padding: 22px 22px
+      @include media(768)
+        padding: 20px 18px
+      @include media(540)
+        padding: 20px 4px
+      border-left: 1px solid rgba(255, 255, 255, 0.28)
+      @include media(991)
+        &:nth-child(odd)
+          border-left: 0
+        &:nth-child(n + 3)
+          border-top: 1px solid rgba(255, 255, 255, 0.28)
+      @include media(540)
+        border-left: 0
+        &:nth-child(n + 2)
+          border-top: 1px solid rgba(255, 255, 255, 0.28)
+      &:first-child
+        border-left: 0
+        padding-left: 4px
+      b
+        display: block
+        margin-bottom: 14px
+        @include media(540)
+          margin-bottom: 10px
+        color: var(--white)
+        font-family: $Poppins
+        font-size: 12px
+        @include media(540)
+          font-size: 11px
+        font-weight: 600
+        letter-spacing: 0.24em
+        @include media(540)
+          letter-spacing: 0.18em
+        opacity: 0.7
+      h4
+        margin: 0 0 10px
+        color: var(--white)
+        font-size: 22px
+        @include media(1024)
+          font-size: 20px
+        @include media(540)
+          font-size: 19px
+        line-height: 1.2
+      p
+        margin: 0
+        color: rgba(255, 255, 255, 0.8)
+        font-family: $Poppins
+        font-size: 14px
+        @include media(540)
+          font-size: 13px
+        line-height: 1.7
+
+.about-secD
+  padding: 90px 0
+  @include media(1280)
+    padding: 80px 0
+  @include media(1024)
+    padding: 70px 0
+  @include media(991)
+    padding: 64px 0
+  @include media(768)
+    padding: 50px 0
+  @include media(540)
+    padding: 40px 0
+  background: var(--white)
+  overflow: hidden
+  .saree-grid
+    display: grid
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
+    @include media(991)
+      grid-template-columns: 1fr
+    align-items: center
+    gap: 90px
+    @include media(1280)
+      gap: 56px
+    @include media(1024)
+      gap: 50px
+    @include media(991)
+      gap: 48px
+    @include media(768)
+      gap: 40px
+    @include media(540)
+      gap: 34px
+  .saree-text
+    @include media(991)
+      text-align: center
+    .heading
+      max-width: 520px
+      margin: 0 0 28px
+      @include media(991)
+        margin: 0 auto 24px
+      @include media(540)
+        margin: 0 auto 20px
+      text-align: left
+      @include media(991)
+        text-align: center
+      &::after
+        display: none
+      p
+        font-size: 16px
+        @include media(1024)
+          font-size: 15px
+        @include media(768)
+          font-size: 14px
+        @include media(540)
+          font-size: 13px
+        line-height: 1.8
+    .btn-group
+      display: flex
+      @include media(540)
+        flex-direction: column
+      margin-top: 34px
+      @include media(540)
+        margin-top: 26px
+      @include media(991)
+        justify-content: center
+      .btn
+        @include media(540)
+          width: 100%
+          justify-content: center
+  .saree-notes
+    margin: 0
+    padding: 0
+    list-style: none
+    text-align: left
+    li
+      display: grid
+      grid-template-columns: 130px minmax(0, 1fr)
+      @include media(1280)
+        grid-template-columns: 120px minmax(0, 1fr)
+      @include media(1024)
+        grid-template-columns: 110px minmax(0, 1fr)
+      @include media(540)
+        grid-template-columns: 1fr
+      align-items: baseline
+      gap: 20px
+      @include media(768)
+        gap: 16px
+      @include media(540)
+        gap: 6px
+      padding: 18px 0
+      @include media(540)
+        padding: 14px 0
+      border-top: 1px solid var(--border)
+      &:last-child
+        border-bottom: 1px solid var(--border)
+      h4
+        display: flex
+        align-items: center
+        gap: 10px
+        margin: 0
+        color: var(--black)
+        font-size: 19px
+        @include media(1024)
+          font-size: 18px
+        @include media(540)
+          font-size: 17px
+        &::before
+          content: ""
+          flex: 0 0 auto
+          width: 5px
+          height: 5px
+          background: var(--primary)
+          transform: rotate(45deg)
+      p
+        margin: 0
+        color: var(--text)
+        font-family: $Poppins
+        font-size: 14px
+        @include media(540)
+          font-size: 13px
+        line-height: 1.7
+  .saree-media
+    position: relative
+    height: 660px
+    @include media(1280)
+      height: 600px
+    @include media(1024)
+      height: 560px
+    @include media(991)
+      height: 580px
+    @include media(768)
+      height: 520px
+    @include media(540)
+      height: 460px
+    @include media(991)
+      max-width: 520px
+      width: 100%
+      margin: 0 auto
+    &::before
+      content: ""
+      position: absolute
+      top: 26px
+      right: 26px
+      width: 64%
+      height: 82%
+      border: 1px solid var(--primary)
+      border-radius: 24px
+      @include media(540)
+        border-radius: 18px
+      transform: translate(-26px, 26px)
+      @include media(768)
+        transform: translate(-20px, 20px)
+      @include media(540)
+        transform: translate(-14px, 14px)
+      pointer-events: none
+  .saree-a
+    position: absolute
+    top: 0
+    right: 0
+    width: 64%
+    height: 82%
+    margin: 0
+    border-radius: 24px
+    @include media(540)
+      border-radius: 18px
+    overflow: hidden
+    box-shadow: rgba(149, 157, 165, 0.3) 0 20px 50px
+    &::after
+      content: ""
+      position: absolute
+      inset: 12px
+      @include media(540)
+        inset: 8px
+      border: 1px solid rgba(255, 255, 255, 0.75)
+      border-radius: 16px
+      @include media(540)
+        border-radius: 12px
+      pointer-events: none
+    img
+      display: block
+      width: 100%
+      height: 100%
+      object-fit: cover
+      object-position: center top
+  .saree-b
+    position: absolute
+    left: 0
+    bottom: 0
+    z-index: 2
+    width: 48%
+    height: 50%
+    margin: 0
+    border: 8px solid var(--white)
+    @include media(768)
+      border-width: 6px
+    border-radius: 24px
+    @include media(540)
+      border-radius: 18px
+    overflow: hidden
+    box-shadow: rgba(149, 157, 165, 0.3) 0 20px 50px
+    img
+      display: block
+      width: 100%
+      height: 100%
+      object-fit: cover
+      object-position: center top
+  .saree-tag
+    position: absolute
+    top: 34px
+    @include media(768)
+      top: 26px
+    @include media(540)
+      top: 18px
+    left: 0
+    z-index: 3
+    display: inline-flex
+    align-items: center
+    gap: 10px
+    @include media(540)
+      gap: 8px
+    padding: 10px 18px
+    @include media(768)
+      padding: 9px 14px
+    @include media(540)
+      padding: 8px 12px
+    background: var(--white)
+    border-radius: 50px
+    box-shadow: rgba(149, 157, 165, 0.3) 0 10px 28px
+    color: var(--black)
+    font-family: $Poppins
+    font-size: 10px
+    font-weight: 600
+    text-transform: uppercase
+    letter-spacing: 0.18em
+    @include media(768)
+      letter-spacing: 0.14em
+    @include media(540)
+      letter-spacing: 0.1em
+    &::before
+      content: ""
+      flex: 0 0 auto
+      width: 5px
+      height: 5px
+      background: var(--primary)
+      transform: rotate(45deg)
+
+.about-secE
+  position: relative
+  padding: 90px 0
+  @include media(1280)
+    padding: 80px 0
+  @include media(1024)
+    padding: 70px 0
+  @include media(991)
+    padding: 64px 0
+  @include media(768)
+    padding: 50px 0
+  @include media(540)
+    padding: 40px 0
+  background: var(--bg)
+  overflow: hidden
+  &::before
+    content: ""
+    position: absolute
+    top: 0
+    right: 0
+    width: 45%
+    @include media(768)
+      width: 60%
+    @include media(540)
+      width: 70%
+    height: 100%
+    background-image: linear-gradient(45deg, var(--primary) 1px, transparent 1px), linear-gradient(-45deg, var(--primary) 1px, transparent 1px)
+    background-size: 34px 34px
+    @include media(540)
+      background-size: 26px 26px
+    opacity: 0.07
+    -webkit-mask-image: linear-gradient(270deg, #000 0%, transparent 85%)
+    mask-image: linear-gradient(270deg, #000 0%, transparent 85%)
+    pointer-events: none
+  .container
+    position: relative
+  .heading
+    max-width: 620px
+    margin: 0 auto 56px
+    @include media(1024)
+      margin: 0 auto 48px
+    @include media(768)
+      margin: 0 auto 32px
+    @include media(540)
+      margin: 0 auto 26px
+    text-align: center
+  .craft-story
+    display: grid
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr)
+    @include media(991)
+      grid-template-columns: 1fr
+    align-items: start
+    gap: 64px
+    @include media(1280)
+      gap: 44px
+    @include media(1024)
+      gap: 36px
+    @include media(991)
+      gap: 40px
+    @include media(768)
+      gap: 34px
+    @include media(540)
+      gap: 28px
+  .cs-main
+    margin: 0
+    img
+      display: block
+      width: 100%
+      height: 540px
+      @include media(1280)
+        height: 480px
+      @include media(1024)
+        height: 440px
+      @include media(991)
+        height: 420px
+      @include media(768)
+        height: 380px
+      @include media(540)
+        height: 300px
+      object-fit: cover
+      object-position: center 30%
+      border-radius: 22px
+      @include media(768)
+        border-radius: 18px
+      @include media(540)
+        border-radius: 16px
+    figcaption
+      padding: 22px 4px 0
+      @include media(540)
+        padding: 16px 4px 0
+      small
+        display: flex
+        align-items: center
+        gap: 10px
+        margin-bottom: 10px
+        color: var(--primary)
+        font-family: $Poppins
+        font-size: 11px
+        @include media(540)
+          font-size: 10px
+        font-weight: 600
+        text-transform: uppercase
+        letter-spacing: 0.22em
+        @include media(540)
+          letter-spacing: 0.16em
+        &::before
+          content: ""
+          flex: 0 0 auto
+          width: 5px
+          height: 5px
+          background: var(--primary)
+          transform: rotate(45deg)
+      h4
+        margin: 0
+        color: var(--black)
+        font-size: 28px
+        @include media(1024)
+          font-size: 26px
+        @include media(768)
+          font-size: 22px
+        @include media(540)
+          font-size: 19px
+        line-height: 1.25
+  .cs-side
+    display: flex
+    flex-direction: column
+    gap: 28px
+    @include media(768)
+      gap: 22px
+    @include media(540)
+      gap: 18px
+  .cs-lead
+    margin: 0
+    padding-left: 18px
+    @include media(540)
+      padding-left: 14px
+    border-left: 2px solid var(--primary)
+    color: var(--text)
+    font-family: $Poppins
+    font-size: 16px
+    @include media(1024)
+      font-size: 15px
+    @include media(768)
+      font-size: 14px
+    @include media(540)
+      font-size: 13px
+    line-height: 1.8
+  .cs-pair
+    display: grid
+    grid-template-columns: 1fr 1fr
+    gap: 18px
+    @include media(768)
+      gap: 16px
+    @include media(540)
+      gap: 12px
+    figure
+      margin: 0
+      img
+        display: block
+        width: 100%
+        height: 250px
+        @include media(1280)
+          height: 220px
+        @include media(1024)
+          height: 200px
+        @include media(991)
+          height: 260px
+        @include media(768)
+          height: 220px
+        @include media(540)
+          height: 170px
+        object-fit: cover
+        object-position: center 35%
+        border-radius: 16px
+        @include media(540)
+          border-radius: 12px
+      figcaption
+        margin-top: 12px
+        @include media(540)
+          margin-top: 10px
+        color: var(--black)
+        font-family: $Poppins
+        font-size: 11px
+        @include media(540)
+          font-size: 10px
+        font-weight: 600
+        text-transform: uppercase
+        letter-spacing: 0.2em
+        @include media(768)
+          letter-spacing: 0.16em
+        @include media(540)
+          letter-spacing: 0.12em
+  .cs-tags
+    display: flex
+    flex-wrap: wrap
+    gap: 10px
+    @include media(540)
+      gap: 8px
+    margin: 0
+    padding: 0
+    list-style: none
+    li
+      display: inline-flex
+      align-items: center
+      gap: 8px
+      padding: 9px 16px
+      @include media(768)
+        padding: 8px 14px
+      @include media(540)
+        padding: 7px 12px
+      background: var(--white)
+      border: 1px solid var(--border)
+      border-radius: 50px
+      color: var(--black)
+      font-family: $Poppins
+      font-size: 11px
+      @include media(540)
+        font-size: 10px
+      font-weight: 500
+      text-transform: uppercase
+      letter-spacing: 0.12em
+      @include media(540)
+        letter-spacing: 0.08em
+      &::before
+        content: ""
+        flex: 0 0 auto
+        width: 4px
+        height: 4px
+        background: var(--primary)
+        transform: rotate(45deg)
+
+.about-secF
+  position: relative
+  padding: 100px 0
+  @include media(1280)
+    padding: 90px 0
+  @include media(1024)
+    padding: 80px 0
+  @include media(991)
+    padding: 70px 0
+  @include media(768)
+    padding: 56px 0
+  @include media(540)
+    padding: 46px 0
+  background: var(--gradient-a)
+  overflow: hidden
+  &::before
+    content: ""
+    position: absolute
+    inset: 0
+    background-image: linear-gradient(45deg, #fff 1px, transparent 1px), linear-gradient(-45deg, #fff 1px, transparent 1px)
+    background-size: 38px 38px
+    @include media(540)
+      background-size: 28px 28px
+    opacity: 0.05
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%)
+    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%)
+    pointer-events: none
+  .container
+    position: relative
+  .heading
+    max-width: 620px
+    margin: 0 auto 60px
+    @include media(1024)
+      margin: 0 auto 50px
+    @include media(768)
+      margin: 0 auto 36px
+    @include media(540)
+      margin: 0 auto 28px
+    text-align: center
+    &::after
+      background: var(--white)
+    span
+      color: var(--white)
+      &::before, &::after
+        background: var(--white)
+    h3
+      color: var(--white)
+      span
+        color: rgba(255, 255, 255, 0.78)
+    p
+      color: rgba(255, 255, 255, 0.85)
+  .exp-grid
+    display: grid
+    grid-template-columns: repeat(3, minmax(0, 1fr))
+    @include media(768)
+      grid-template-columns: 1fr
+    gap: 56px
+    @include media(1280)
+      gap: 36px
+    @include media(1024)
+      gap: 28px
+    @include media(991)
+      gap: 24px
+    @include media(768)
+      gap: 44px
+    @include media(540)
+      gap: 38px
+  .exp-item
+    text-align: center
+    small
+      display: inline-flex
+      align-items: center
+      gap: 10px
+      margin: 26px 0 12px
+      @include media(540)
+        margin: 20px 0 10px
+      color: rgba(255, 255, 255, 0.85)
+      font-family: $Poppins
+      font-size: 11px
+      @include media(540)
+        font-size: 10px
+      font-weight: 600
+      text-transform: uppercase
+      letter-spacing: 0.24em
+      @include media(1024)
+        letter-spacing: 0.2em
+      @include media(540)
+        letter-spacing: 0.16em
+      &::before, &::after
+        content: ""
+        flex: 0 0 auto
+        width: 4px
+        height: 4px
+        background: var(--white)
+        transform: rotate(45deg)
+    h4
+      margin: 0 0 10px
+      color: var(--white)
+      font-size: 24px
+      @include media(1024)
+        font-size: 22px
+      @include media(540)
+        font-size: 21px
+      line-height: 1.25
+    p
+      max-width: 330px
+      margin: 0 auto
+      color: rgba(255, 255, 255, 0.78)
+      font-family: $Poppins
+      font-size: 14px
+      @include media(540)
+        font-size: 13px
+      line-height: 1.75
+  .exp-arch
+    position: relative
+    width: 100%
+    max-width: 280px
+    @include media(1024)
+      max-width: 250px
+    @include media(991)
+      max-width: 220px
+    @include media(768)
+      max-width: 280px
+    @include media(540)
+      max-width: 240px
+    height: 340px
+    @include media(1024)
+      height: 310px
+    @include media(991)
+      height: 280px
+    @include media(768)
+      height: 340px
+    @include media(540)
+      height: 300px
+    margin: 0 auto
+    &::before
+      content: ""
+      position: absolute
+      top: -12px
+      right: -10px
+      bottom: 0
+      left: -10px
+      @include media(540)
+        top: -10px
+        right: -8px
+        left: -8px
+      border: 1px solid rgba(255, 255, 255, 0.6)
+      border-bottom: 0
+      border-radius: 999px 999px 0 0
+      pointer-events: none
+    img
+      position: relative
+      display: block
+      width: 100%
+      height: 100%
+      object-fit: cover
+      object-position: center top
+      border-radius: 999px 999px 14px 14px
+      transition: transform 1.2s ease
+    &:hover img
+      transform: scale(1.03)
+
+.about-secG
+  padding: 90px 0
+  @include media(1280)
+    padding: 80px 0
+  @include media(1024)
+    padding: 70px 0
+  @include media(991)
+    padding: 64px 0
+  @include media(768)
+    padding: 50px 0
+  @include media(540)
+    padding: 40px 0
+  background: var(--white)
+  .heading
+    max-width: 600px
+    margin: 0 auto 60px
+    @include media(1024)
+      margin: 0 auto 50px
+    @include media(768)
+      margin: 0 auto 36px
+    @include media(540)
+      margin: 0 auto 28px
+    text-align: center
+  .journey
+    display: grid
+    grid-template-columns: repeat(4, minmax(0, 1fr))
+    @include media(768)
+      grid-template-columns: 1fr
+    gap: 20px
+    @include media(1024)
+      gap: 16px
+    @include media(991)
+      gap: 12px
+    @include media(768)
+      gap: 0
+    margin: 0
+    padding: 0
+    list-style: none
+    li
+      position: relative
+      padding: 0 12px
+      @include media(1024)
+        padding: 0 8px
+      @include media(991)
+        padding: 0 6px
+      @include media(768)
+        display: grid
+        grid-template-columns: 64px minmax(0, 1fr)
+        column-gap: 20px
+        padding: 0 0 34px
+        text-align: left
+        &:last-child
+          padding-bottom: 0
+      @include media(540)
+        grid-template-columns: 56px minmax(0, 1fr)
+        column-gap: 16px
+        padding: 0 0 28px
+      text-align: center
+      &::before
+        content: ""
+        position: absolute
+        top: 32px
+        left: calc(50% + 44px)
+        width: calc(100% - 68px)
+        border-top: 1px dashed var(--primary)
+        @include media(768)
+          top: 64px
+          bottom: 0
+          left: 31px
+          width: 0
+          border-top: 0
+          border-left: 1px dashed var(--primary)
+        @include media(540)
+          top: 56px
+          left: 27px
+      &:last-child::before
+        display: none
+      &:hover .step-ico
+        background: var(--primary)
+        color: var(--white)
+    .step-ico
+      position: relative
+      z-index: 1
+      display: flex
+      align-items: center
+      justify-content: center
+      width: 64px
+      @include media(540)
+        width: 56px
+      height: 64px
+      @include media(540)
+        height: 56px
+      margin: 0 auto 22px
+      @include media(768)
+        grid-row: span 3
+        margin: 0
+      background: var(--white)
+      border: 1px solid var(--primary)
+      border-radius: 50%
+      color: var(--primary)
+      font-size: 21px
+      @include media(540)
+        font-size: 18px
+      transition: all 0.4s ease
+    small
+      display: block
+      margin-bottom: 8px
+      color: var(--text)
+      font-family: $Poppins
+      font-size: 10px
+      font-weight: 600
+      text-transform: uppercase
+      letter-spacing: 0.24em
+      @include media(991)
+        letter-spacing: 0.18em
+      @include media(540)
+        letter-spacing: 0.16em
+    h4
+      margin: 0 0 8px
+      color: var(--black)
+      font-size: 21px
+      @include media(1024)
+        font-size: 20px
+      @include media(991)
+        font-size: 18px
+      @include media(768)
+        font-size: 21px
+      @include media(540)
+        font-size: 19px
+      line-height: 1.25
+    p
+      max-width: 230px
+      @include media(768)
+        max-width: 100%
+      margin: 0 auto
+      @include media(768)
+        margin: 0
+      color: var(--text)
+      font-family: $Poppins
+      font-size: 14px
+      @include media(540)
+        font-size: 13px
+      line-height: 1.7
+
+.about-secH
+  padding: 90px 0
+  @include media(1280)
+    padding: 80px 0
+  @include media(1024)
+    padding: 70px 0
+  @include media(991)
+    padding: 64px 0
+  @include media(768)
+    padding: 50px 0
+  @include media(540)
+    padding: 40px 0
+  background: var(--bg)
+  .heading
+    max-width: 560px
+    margin: 0 auto 50px
+    @include media(1024)
+      margin: 0 auto 44px
+    @include media(768)
+      margin: 0 auto 30px
+    @include media(540)
+      margin: 0 auto 24px
+    text-align: center
+  .vals
+    display: grid
+    grid-template-columns: repeat(3, minmax(0, 1fr))
+    @include media(991)
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+    @include media(540)
+      grid-template-columns: 1fr
+    gap: 1px
+    margin: 0
+    padding: 0
+    list-style: none
+    background: var(--border)
+    border: 1px solid var(--border)
+    border-radius: 20px
+    @include media(768)
+      border-radius: 18px
+    @include media(540)
+      border-radius: 16px
+    overflow: hidden
+    box-shadow: rgba(149, 157, 165, 0.15) 0 14px 40px
+    li
+      display: flex
+      align-items: flex-start
+      gap: 18px
+      @include media(1024)
+        gap: 14px
+      @include media(991)
+        gap: 18px
+      @include media(540)
+        gap: 14px
+      padding: 34px 30px
+      @include media(1280)
+        padding: 28px 22px
+      @include media(1024)
+        padding: 26px 18px
+      @include media(991)
+        padding: 28px 24px
+      @include media(768)
+        padding: 24px 20px
+      @include media(540)
+        padding: 22px 18px
+      background: var(--white)
+      transition: background 0.4s ease
+      &:hover
+        background: $maroon-tint
+        .val-ico
+          background: var(--primary)
+          border-color: var(--primary)
+          color: var(--white)
+    .val-ico
+      display: flex
+      align-items: center
+      justify-content: center
+      flex: 0 0 auto
+      width: 54px
+      @include media(1024)
+        width: 48px
+      @include media(991)
+        width: 54px
+      @include media(540)
+        width: 46px
+      height: 54px
+      @include media(1024)
+        height: 48px
+      @include media(991)
+        height: 54px
+      @include media(540)
+        height: 46px
+      background: $maroon-tint
+      border: 1px solid var(--border)
+      border-radius: 50%
+      color: var(--primary)
+      font-size: 18px
+      @include media(1024)
+        font-size: 16px
+      @include media(991)
+        font-size: 18px
+      @include media(540)
+        font-size: 16px
+      transition: all 0.4s ease
+    h4
+      margin: 2px 0 8px
+      color: var(--black)
+      font-size: 19px
+      @include media(1280)
+        font-size: 18px
+      @include media(540)
+        font-size: 17px
+      line-height: 1.25
+    p
+      margin: 0
+      color: var(--text)
+      font-family: $Poppins
+      font-size: 14px
+      @include media(540)
+        font-size: 13px
+      line-height: 1.7
+
+.about-secI
+  padding: 90px 0
+  @include media(1280)
+    padding: 80px 0
+  @include media(1024)
+    padding: 70px 0
+  @include media(991)
+    padding: 64px 0
+  @include media(768)
+    padding: 50px 0
+  @include media(540)
+    padding: 40px 0
+  background: var(--white)
+  overflow: hidden
+  .founder-grid
+    display: grid
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr)
+    @include media(991)
+      grid-template-columns: 1fr
+    align-items: center
+    gap: 90px
+    @include media(1280)
+      gap: 60px
+    @include media(1024)
+      gap: 50px
+    @include media(991)
+      gap: 48px
+    @include media(768)
+      gap: 40px
+    @include media(540)
+      gap: 34px
+  .founder-img
+    position: relative
+    width: 100%
+    max-width: 480px
+    @include media(768)
+      max-width: 420px
+    @include media(540)
+      max-width: 100%
+    margin: 0 0 0 24px
+    @include media(991)
+      margin: 0 auto
+      padding-left: 20px
+    @include media(540)
+      padding-left: 14px
+    &::before
+      content: ""
+      position: absolute
+      inset: 0
+      background: $maroon-tint
+      border: 1px solid var(--primary)
+      border-radius: 24px
+      @include media(540)
+        border-radius: 18px
+      transform: translate(-22px, 22px)
+      @include media(768)
+        transform: translate(-16px, 16px)
+      @include media(540)
+        transform: translate(-12px, 12px)
+    img
+      position: relative
+      display: block
+      width: 100%
+      aspect-ratio: 4 / 5
+      object-fit: cover
+      object-position: center top
+      border-radius: 24px
+      @include media(540)
+        border-radius: 18px
+    figcaption
+      position: absolute
+      right: -18px
+      @include media(768)
+        right: -10px
+      @include media(540)
+        right: -6px
+      bottom: 34px
+      @include media(540)
+        bottom: 24px
+      z-index: 2
+      padding: 11px 20px
+      @include media(768)
+        padding: 10px 16px
+      @include media(540)
+        padding: 9px 14px
+      background: var(--white)
+      border-radius: 50px
+      box-shadow: rgba(149, 157, 165, 0.3) 0 10px 28px
+      color: var(--black)
+      font-family: $Poppins
+      font-size: 10px
+      font-weight: 600
+      text-transform: uppercase
+      letter-spacing: 0.18em
+      @include media(768)
+        letter-spacing: 0.14em
+      @include media(540)
+        letter-spacing: 0.1em
+  .founder-text
+    @include media(991)
+      text-align: center
+    .heading
+      max-width: 520px
+      margin: 0 0 26px
+      @include media(991)
+        margin: 0 auto 24px
+      @include media(540)
+        margin: 0 auto 20px
+      text-align: left
+      @include media(991)
+        text-align: center
+      &::after
+        display: none
+  .founder-quote
+    position: relative
+    max-width: 540px
+    margin: 0 0 20px
+    @include media(991)
+      margin: 0 auto 18px
+    padding: 4px 0 0 46px
+    @include media(540)
+      padding: 4px 0 0 38px
+    color: var(--black)
+    font-size: 24px
+    @include media(1280)
+      font-size: 22px
+    @include media(1024)
+      font-size: 21px
+    @include media(768)
+      font-size: 20px
+    @include media(540)
+      font-size: 19px
+    font-style: italic
+    line-height: 1.5
+    @include media(991)
+      text-align: left
+    i
+      position: absolute
+      top: 6px
+      left: 0
+      color: var(--gold, #c9a24b)
+      font-size: 24px
+      @include media(540)
+        font-size: 20px
+  .founder-text > p
+    max-width: 540px
+    margin: 0 0 30px
+    @include media(991)
+      margin: 0 auto 26px
+    @include media(540)
+      margin: 0 auto 22px
+    color: var(--text)
+    font-family: $Poppins
+    font-size: 15px
+    @include media(768)
+      font-size: 14px
+    @include media(540)
+      font-size: 13px
+    line-height: 1.8
+    @include media(991)
+      text-align: center
+  .founder-sign
+    display: flex
+    flex-direction: column
+    gap: 4px
+    max-width: 540px
+    @include media(991)
+      margin: 0 auto
+      text-align: center
+    .sign-line
+      display: block
+      width: 56px
+      height: 1px
+      margin-bottom: 14px
+      background: var(--primary)
+    b
+      color: var(--black)
+      font-size: 22px
+      @include media(540)
+        font-size: 19px
+      font-weight: 500
+    small
+      color: var(--text)
+      font-family: $Poppins
+      font-size: 11px
+      @include media(540)
+        font-size: 10px
+      font-weight: 600
+      text-transform: uppercase
+      letter-spacing: 0.2em
+      @include media(540)
+        letter-spacing: 0.14em
+
+.about-page .home-secL
+  background: linear-gradient(180deg, $maroon-tint 0%, var(--white) 100%)
+
+.about-secJ
+  padding: 90px 0
+  @include media(1280)
+    padding: 80px 0
+  @include media(1024)
+    padding: 70px 0
+  @include media(991)
+    padding: 64px 0
+  @include media(768)
+    padding: 50px 0
+  @include media(540)
+    padding: 40px 0
+  .cta-panel
+    position: relative
+    display: flex
+    align-items: center
+    justify-content: center
+    min-height: 480px
+    @include media(1280)
+      min-height: 460px
+    @include media(1024)
+      min-height: 440px
+    @include media(991)
+      min-height: 400px
+    @include media(768)
+      min-height: 0
+    padding: 70px 20px
+    @include media(1024)
+      padding: 60px 20px
+    @include media(768)
+      padding: 50px 18px
+    @include media(540)
+      padding: 44px 14px
+    background: var(--gray)
+    border-radius: 28px
+    @include media(1024)
+      border-radius: 24px
+    @include media(768)
+      border-radius: 20px
+    @include media(540)
+      border-radius: 16px
+    overflow: hidden
+    &::before
+      content: ""
+      position: absolute
+      inset: 0
+      background-image: linear-gradient(45deg, #fff 1px, transparent 1px), linear-gradient(-45deg, #fff 1px, transparent 1px)
+      background-size: 36px 36px
+      @include media(540)
+        background-size: 26px 26px
+      opacity: 0.05
+      -webkit-mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%)
+      mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%)
+      pointer-events: none
+    &::after
+      content: ""
+      position: absolute
+      inset: 14px
+      @include media(768)
+        inset: 10px
+      @include media(540)
+        inset: 8px
+      border: 1px solid rgba(255, 255, 255, 0.3)
+      border-radius: 18px
+      @include media(768)
+        border-radius: 14px
+      @include media(540)
+        border-radius: 10px
+      pointer-events: none
+  .cta-body
+    position: relative
+    z-index: 2
+    max-width: 560px
+    @include media(540)
+      width: 100%
+    text-align: center
+    .heading
+      margin: 0 auto 30px
+      @include media(768)
+        margin: 0 auto 24px
+      @include media(540)
+        margin: 0 auto 20px
+      p
+        color: var(--text)
+        font-size: 16px
+        @include media(1024)
+          font-size: 15px
+        @include media(768)
+          font-size: 14px
+        @include media(540)
+          font-size: 13px
+        line-height: 1.8
+    .btn-group
+      display: flex
+      @include media(540)
+        flex-direction: column
+      justify-content: center
+      .btn
+        @include media(540)
+          width: 100%
+          justify-content: center
+  .cta-img
+    position: absolute
+    bottom: 0
+    z-index: 1
+    width: 230px
+    @include media(1280)
+      width: 190px
+    height: 330px
+    @include media(1280)
+      height: 290px
+    @include media(1024)
+      display: none
+    margin: 0
+    padding: 10px 10px 0
+    border: 1px solid rgba(255, 255, 255, 0.55)
+    border-bottom: 0
+    border-radius: 999px 999px 0 0
+    img
+      display: block
+      width: 100%
+      height: 100%
+      object-fit: cover
+      object-position: center top
+      border-radius: 999px 999px 0 0
+  .cta-l
+    left: 6%
+    @include media(1280)
+      left: 4%
+  .cta-r
+    right: 6%
+    @include media(1280)
+      right: 4%
+
+@keyframes aboutRise
+  from
+    opacity: 0
+    transform: translateY(36px)
+  to
+    opacity: 1
+    transform: translateY(0)
+
+@supports (animation-timeline: view())
+  [class*="about-sec"] .rise
+    animation: aboutRise linear both
+    animation-timeline: view()
+    animation-range: entry 0% entry 55%
+    &.d2
+      animation-range: entry 6% entry 61%
+    &.d3
+      animation-range: entry 12% entry 67%
+    &.d4
+      animation-range: entry 18% entry 73%
+
+@media (prefers-reduced-motion: reduce)
+  [class*="about-sec"] .rise
+    animation: none
+
+.home-secL
+  padding: 70px 0
+  @include media(1280)
+    padding: 64px 0
+  @include media(1024)
+    padding: 60px 0
+  @include media(991)
+    padding: 56px 0
+  @include media(768)
+    padding: 50px 0
+  @include media(540)
+    padding: 44px 0
+  background: var(--bg)
+  .heading
+    width: 100%
+    max-width: 555px
+    margin: 0 auto 36px
+    @include media(1024)
+      margin: 0 auto 32px
+    @include media(768)
+      margin: 0 auto 24px
+    @include media(540)
+      margin: 0 auto 20px
+    text-align: center
+    p
+      margin: 12px 0 0
+      color: var(--text)
+      font-family: $Poppins
+      font-size: 15px
+      @include media(1024)
+        font-size: 14px
+      @include media(540)
+        font-size: 13px
+      line-height: 1.7
+  .swiper-wrap
+    position: relative
+    .fourSlider
+      padding: 10px 6px 14px
+      @include media(540)
+        padding: 8px 4px 12px
+      margin: 0 -6px
+      @include media(540)
+        margin: 0 -4px
+    .swiper-slide
+      height: auto
+    .swiper-group
+      position: absolute
+      top: 50%
+      left: 0
+      right: 0
+      z-index: 5
+      height: 0
+      pointer-events: none
+    .btn-prev, .btn-next
+      position: absolute
+      top: 0
+      display: flex
+      align-items: center
+      justify-content: center
+      width: 40px
+      @include media(1024)
+        width: 38px
+      @include media(768)
+        width: 36px
+      @include media(540)
+        width: 34px
+      height: 40px
+      @include media(1024)
+        height: 38px
+      @include media(768)
+        height: 36px
+      @include media(540)
+        height: 34px
+      padding: 0
+      background: var(--black)
+      border: 1px solid var(--black)
+      border-radius: 50%
+      cursor: pointer
+      pointer-events: auto
+      transform: translateY(-50%)
+      box-shadow: rgba(0, 0, 0, 0.16) 0 6px 18px
+      transition: all 0.3s ease
+      svg
+        display: block
+        width: 16px
+        @include media(768)
+          width: 14px
+        @include media(540)
+          width: 13px
+        height: 16px
+        @include media(768)
+          height: 14px
+        @include media(540)
+          height: 13px
+        pointer-events: none
+      &:hover
+        background: var(--primary)
+        border-color: var(--primary)
+      &.disabled
+        opacity: 0.3
+        pointer-events: none
+      &.swiper-button-lock
+        display: none
+    .btn-prev
+      left: -12px
+      @include media(1024)
+        left: -10px
+      @include media(768)
+        left: -8px
+      @include media(540)
+        left: -6px
+    .btn-next
+      right: -12px
+      @include media(1024)
+        right: -10px
+      @include media(768)
+        right: -8px
+      @include media(540)
+        right: -6px
+      svg
+        transform: rotate(180deg)
+  .rev-card
+    position: relative
+    display: flex
+    flex-direction: column
+    height: 100%
+    padding: 34px 28px 28px
+    @include media(1280)
+      padding: 30px 24px 26px
+    @include media(1024)
+      padding: 28px 22px 24px
+    @include media(768)
+      padding: 28px 20px 22px
+    @include media(540)
+      padding: 24px 18px 20px
+    background: var(--white)
+    border: 1px solid var(--text)
+    border-radius: 16px
+    @include media(540)
+      border-radius: 14px
+    transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease
+    &:hover
+      border-color: var(--primary)
+      box-shadow: rgba(149, 157, 165, 0.22) 0 14px 34px
+      transform: translateY(-4px)
+    .rev-quote
+      display: block
+      margin-bottom: 14px
+      @include media(540)
+        margin-bottom: 12px
+      color: var(--gold, #c9a24b)
+      font-size: 26px
+      @include media(540)
+        font-size: 22px
+      line-height: 1
+    .rev-stars
+      display: flex
+      gap: 4px
+      margin-bottom: 14px
+      @include media(540)
+        margin-bottom: 12px
+      i
+        color: var(--gold, #c9a24b)
+        font-size: 14px
+        @include media(540)
+          font-size: 13px
+        line-height: 1
+        &.far
+          color: var(--border)
+    .rev-text
+      flex: 1
+      margin: 0 0 24px
+      @include media(540)
+        margin: 0 0 20px
+      color: var(--text)
+      font-family: $Poppins
+      font-size: 14px
+      @include media(540)
+        font-size: 13px
+      line-height: 1.7
+    .rev-user
+      display: flex
+      align-items: center
+      gap: 14px
+      @include media(540)
+        gap: 12px
+      padding-top: 20px
+      @include media(540)
+        padding-top: 16px
+      border-top: 1px solid var(--border)
+    .rev-avatar
+      position: relative
+      flex: 0 0 auto
+      width: 52px
+      @include media(768)
+        width: 48px
+      @include media(540)
+        width: 46px
+      height: 52px
+      @include media(768)
+        height: 48px
+      @include media(540)
+        height: 46px
+      background: var(--primary)
+      border-radius: 50%
+      overflow: hidden
+      .rev-letter
+        position: absolute
+        top: 0
+        left: 0
+        display: flex
+        align-items: center
+        justify-content: center
+        width: 100%
+        height: 100%
+        color: var(--white)
+        font-family: $Poppins
+        font-size: 20px
+        @include media(768)
+          font-size: 18px
+        @include media(540)
+          font-size: 17px
+        font-weight: 600
+        text-transform: uppercase
+      img
+        position: absolute
+        top: 0
+        left: 0
+        z-index: 1
+        display: block
+        width: 100%
+        height: 100%
+        object-fit: cover
+    .rev-info
+      min-width: 0
+      h4
+        margin: 0 0 4px
+        color: var(--black)
+        font-size: 17px
+        @include media(768)
+          font-size: 16px
+        @include media(540)
+          font-size: 15px
+        line-height: 1.2
+    .rev-sub
+      display: flex
+      align-items: center
+      gap: 6px
+      color: var(--text)
+      font-family: $Poppins
+      font-size: 12px
+      @include media(540)
+        font-size: 11px
+      line-height: 1.3
+      i
+        flex: 0 0 auto
+        display: flex
+        align-items: center
+        justify-content: center
+        width: 15px
+        height: 15px
+        background: var(--primary)
+        border-radius: 50%
+        color: var(--white)
+        font-size: 10px
+      em
+        font-style: normal
