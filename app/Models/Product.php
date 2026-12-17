@@ -210,6 +210,8 @@ class Product extends Model
             'id' => $this->id,
             'name' => $this->name,
             'img_url' => $this->display_image,
+            'img_hover' => $this->hover_image,
+            'save_amt' => $pct ? '₹' . number_format($this->mrp - $this->price) : null,
             'url' => url('product/' . $this->slug),
             'brand' => $this->brand?->name,
             'rate' => $this->avg_rating ? number_format($this->avg_rating, 1) : null,
@@ -376,5 +378,14 @@ class Product extends Model
 
         return $query;
     }
+
+    public function getHoverImageAttribute(): ?string
+    {
+        $default = $this->images->firstWhere('is_default', 1) ?? $this->images->first();
+        $second = $this->images->first(fn($i) => $i->id !== $default?->id);
+
+        return $second ? asset('storage/' . ($second->thumb ?? $second->image)) : null;
+    }
+
 
 }

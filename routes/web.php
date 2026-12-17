@@ -76,14 +76,15 @@ Route::middleware('maintenance.mode')->group(function () {
 
     Route::controller(FrontController::class)->group(function () {
         Route::get('/', 'home')->name('home');
+        Route::get('category/{slug}', 'category')->name('category.show');
+        Route::get('/products',  'products')->name('products');
+
         Route::view('/about', 'front-pages.about')->name('about');
         Route::view('/blog', 'front-pages.blog')->name('blog');
         Route::view('/blog/{id}', 'front-pages.blog-detail')->name('blog.detail');
-        Route::view('/products', 'front-pages.products')->name('products');
         Route::view('/cart', 'front-pages.cart')->name('cart');
         Route::view('/contact', 'front-pages.contact')->name('contact');
         Route::view('/checkout', 'front-pages.checkout')->name('checkout');
-        Route::view('/categories', 'front-pages.categories')->name('categories');
         Route::view('/dashboard', 'front-pages.dashboard')->name('dashboard');
         Route::view('/faq', 'front-pages.faq')->name('faq');
         Route::view('/payment', 'front-pages.payment')->name('payment');
