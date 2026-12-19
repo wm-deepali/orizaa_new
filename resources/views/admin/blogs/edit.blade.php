@@ -635,7 +635,7 @@
                                     <label class="field-label">Author</label>
                                     <input type="text" name="author" class="field-input"
                                         value="{{ old('author', $blog->author) }}"
-                                        placeholder="Grih Shree & Pihu Jewel">
+                                        placeholder="Orizaa in Style">
                                     <div class="field-hint">Leave empty to use the site name.</div>
                                 </div>
 

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Cache;
 
 class AttributeValue extends Model
 {
@@ -19,17 +20,15 @@ class AttributeValue extends Model
         'status'
     ];
 
-    protected static function booted()
-    {
-        static::saving(function ($attributeValue) {
-            if (empty($attributeValue->slug)) {
-                $attributeValue->slug = Str::slug($attributeValue->value);
-            }
-        });
-    }
-
     public function attribute()
     {
         return $this->belongsTo(Attribute::class);
     }
+
+    protected static function booted()
+    {
+        static::saved(fn() => Cache::forget('nav.attributes'));
+        static::deleted(fn() => Cache::forget('nav.attributes'));
+    }
+
 }

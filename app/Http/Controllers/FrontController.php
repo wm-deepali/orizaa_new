@@ -1,9 +1,10 @@
 <?php
 
 namespace App\Http\Controllers;
+use Str;
 use App\Models\Attribute;
 use Illuminate\Http\Request;
-use App\Models\{Category, CategoryAttribute, Collection, Coupon, GiftingOccasion, Product};
+use App\Models\{Category, CategoryAttribute, Collection, Coupon, GiftingOccasion, Product, ShippingSetting, Wishlist};
 
 class FrontController extends Controller
 {
@@ -132,6 +133,7 @@ class FrontController extends Controller
 
         $products = Product::visible()->forCard()
             ->filter([
+                'q' => $request->input('q'),
                 'category_ids' => $categoryIds,
                 'collection' => $selected['collection'],
                 'occasion' => $selected['occasion'],
@@ -175,7 +177,7 @@ class FrontController extends Controller
     public function productDetail(string $slug)
     {
         $product = Product::visible()->forCard()
-            ->with(['category', 'subcategory', 'addons', 'attributeValues'])
+            ->with(['category', 'subcategory', 'addons', 'attributeValues', 'variants.values'])
             ->withCount('approvedReviews')
             ->where('slug', $slug)->firstOrFail();
 
@@ -226,6 +228,33 @@ class FrontController extends Controller
         // Offers & Coupons box: only coupons that are live right now
         $coupons = Coupon::available()->orderByDesc('discount_value')->limit(4)->get();
 
+        // Variants the page needs to pick price / stock / image / sku for the chosen options
+        $variantData = $product->variants
+            ->filter(fn($v) => $v->status && $v->is_available !== false)
+            ->map(fn($v) => [
+                'id' => $v->id,
+                'type' => $v->type,
+                'sku' => $v->sku,
+                'price' => $v->price !== null ? (float) $v->price : null,
+                'mrp' => $v->mrp !== null ? (float) $v->mrp : null,
+                'stock' => (int) $v->stock,
+                'values' => $v->values->pluck('attribute_value_id')->map(fn($i) => (int) $i)->values()->all(),
+                'images' => $v->images->map(fn($i) => [
+                    'full' => asset('storage/' . $i->image),
+                    'thumb' => asset('storage/' . ($i->thumb ?? $i->image)),
+                ])->values(),
+            ])->values();
+
+        $inWishlist = Wishlist::current()->where('product_id', $product->id)->exists();
+
+        // Review button: guest -> login, buyer -> form, everyone else -> message
+        $reviewState = 'guest';
+        if ($customer = auth('customer')->user()) {
+            $reviewState = $product->reviewableOrderItemFor($customer->id) ? 'ok' : 'no_purchase';
+        }
+
+        $freeShipping = (float) (ShippingSetting::first()?->free_delivery_threshold ?? 0);
+
         Product::trackView($product->id);
 
         return view('front-pages.product-detail', compact(
@@ -239,8 +268,80 @@ class FrontController extends Controller
             'reviews',
             'ratingCounts',
             'related',
-            'recentlyViewed'
+            'recentlyViewed',
+            'variantData',
+            'inWishlist',
+            'reviewState',
+            'freeShipping'
         ));
+    }
+
+    public function quickView(Product $product)
+    {
+        $product->load(['category', 'subcategory']);
+
+        // Reuse exactly the same code your detail() method uses to build these two
+        $variantData = /* same as detail page */ collect();
+        $options = /* same as detail page: selectable attributes */ collect();
+        $values = /* same as detail page: attribute_id => values */ collect();
+
+        $card = $product->toCard();
+        $minQty = max(1, (int) $product->min_qty);
+
+        return response()->json([
+            'id' => $product->id,
+            'name' => $product->name,
+            'url' => route('product.show', $product->slug), // your detail route name
+            'image' => $product->display_image,
+            'badge' => $card['badge'][2] ?? null,
+            'category' => $product->subcategory?->name ?? $product->category?->name,
+            'rating' => $product->approved_reviews_count ? number_format($product->avg_rating, 1) : null,
+            'description' => Str::limit(strip_tags((string) $product->short_description), 220),
+            'price' => (float) $product->price,
+            'mrp' => (float) ($product->mrp ?: $product->price),
+            'stock' => (int) $product->stock,
+            'minQty' => $minQty,
+            'hasStockVariants' => $variantData->where('type', 'stock')->isNotEmpty(),
+            'variants' => $variantData->values(),
+            'options' => $options->map(function ($o) use ($values) {
+                $attr = $o->attribute;
+                $kind = Str::lower(($attr->type ?? $attr->display_type ?? '') . ' ' . $attr->name);
+                return [
+                    'id' => $attr->id,
+                    'name' => $attr->name,
+                    'swatch' => Str::contains($kind, ['swatch', 'color', 'colour']),
+                    'values' => $values[$o->attribute_id]->values()->map(fn($v) => [
+                        'id' => $v->id,
+                        'name' => $v->value ?? $v->name,
+                        'hex' => $v->hex_code,
+                    ]),
+                ];
+            })->values(),
+        ]);
+    }
+
+    // Header live search: /search/suggest?q=chikan  (empty q = newest products)
+    public function searchSuggest(Request $request)
+    {
+        $term = trim((string) $request->input('q'));
+
+        $query = Product::visible()->forCard();
+
+        if (mb_strlen($term) >= 2) {
+            $query->search($term);
+        } elseif ($term !== '') {
+            return response()->json(['items' => [], 'term' => $term]);
+        }
+
+        $items = $query->orderByDesc('id')->limit(6)->get()->map(fn($p) => [
+            'name' => $p->name,
+            'sub' => $p->subcategory?->name ?? $p->category?->name,
+            'url' => route('product.show', $p->slug),
+            'img' => $p->display_image,
+            'price' => '₹' . number_format($p->price),
+        ])->values();
+
+        return response()->json(['items' => $items, 'term' => $term]);
     }
 
 }

@@ -4,7 +4,7 @@
 
     <style>
         /* =====================================================
-           Grih Shree & Pihu Jewel - THEME VARIABLES
+           Orizaa in Style - THEME VARIABLES
            Sirf yahin se poori login theme control hoti hai.
            --aw-primary ki value site ke :root (--primary) se match kar do.
            ===================================================== */
@@ -170,7 +170,7 @@
 
     @php
         $loginLogo = $general?->admin_login_logo;
-        $siteName = $general?->site_name ?? 'Grih Shree & Pihu Jewel';
+        $siteName = $general?->site_name ?? 'Orizaa in Style
         $tagline = $general?->tagline ?? 'Premium Sarees · Designer Lehengas · Bridal Wear';
     @endphp
 

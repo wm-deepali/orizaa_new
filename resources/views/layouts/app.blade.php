@@ -5,7 +5,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token() }}" />
-  <title>@yield('title', 'Orizaa in Style')</title>
+  <title>@yield('title', $general->site_name ?: 'Orizaa in Style')</title>
+  @if ($general->favicon_url)
+    <link rel="icon" href="{{ $general->favicon_url }}" />
+  @endif
   <!-- ================= Google Fonts ================= -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
@@ -40,6 +43,9 @@
     {!! $seo->body_scripts !!}
   @endif
 
+  {{-- First collection marked "show in navbar": used for the single top-level collection link --}}
+  @php $featuredCol = $navCollections->first(); @endphp
+
   <div class="toaster" id="toaster"></div>
 
   <header>
@@ -47,25 +53,20 @@
       <div class="container-fluid">
         <div class="swiper announcement-swiper">
           <div class="swiper-wrapper">
-            <div class="swiper-slide">
-              <p>
-                <span class="gem"></span>Clearance Sale - Flat 70% Off on
-                selected collection<span class="gem"></span>
-              </p>
-            </div>
-            <div class="swiper-slide">
-              <p>
-                <span class="gem"></span>A Touch of Lucknowi Elegance —
-                Handcrafted Chikankari<span class="gem"></span>
-              </p>
-            </div>
+            @foreach ($announcements as $a)
+              <div class="swiper-slide">
+                <p>
+                  <span class="gem"></span>@if ($a->link)<a href="{{ $a->link }}">{{ $a->title }}</a>@else{{ $a->title }}@endif<span class="gem"></span>
+                </p>
+              </div>
+            @endforeach
           </div>
         </div>
 
         <ul class="top-links">
-          <li><a href="dashboard.html#tab-2">Track Order</a></li>
+          <li><a href="{{ route('user.dashboard.index') }}#tab-2">Track Order</a></li>
           <li><a href="returns-exchange.html">Returns</a></li>
-          <li><a href="contact.html">Contact</a></li>
+          <li><a href="{{ route('contact') }}">Contact</a></li>
         </ul>
 
         <button type="button" class="bar-close" aria-label="Close">
@@ -86,17 +87,19 @@
               <path d="M3 6h18M3 12h18M3 18h18" />
             </svg>
           </button>
-          <a href="index.html" class="logo">
-            <img src="{{ asset('assets/images/logo2.png') }}" alt="Orizaa in Style" title="Orizaa in Style" />
+          <a href="{{ route('home') }}" class="logo">
+            <img src="{{ $general->header_logo ? $general->header_logo_url : asset('assets/images/logo2.png') }}"
+              alt="{{ $general->site_name ?: 'Orizaa in Style' }}" title="{{ $general->site_name ?: 'Orizaa in Style' }}" />
           </a>
         </div>
 
         <div class="colB">
           <ul class="menu-list">
-            <li class="active"><a href="index.html">Home</a></li>
+            <li class="active"><a href="{{ route('home') }}">Home</a></li>
 
+            <!-- SHOP BY STYLE (dynamic: parent categories + subcategories) -->
             <li class="hasMega">
-              <a href="all-product-listing.html">
+              <a href="{{ route('products') }}">
                 Shop by Style
                 <svg class="chev" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -105,157 +108,49 @@
               </a>
               <div class="mega-menu mega-cat">
                 <div class="mega-inner">
+                  @php
+                    $navFeature = $navCategories->firstWhere('is_featured', 1) ?? $navCategories->first(fn($c) => $c->image);
+                  @endphp
+
                   <div class="mega-cols">
-                    <div class="mega-col">
-                      <h4>Lucknowi Chikankari</h4>
-                      <ul>
-                        <li>
-                          <a
-                            href="all-product-listing.html?category=lucknowi-chikankari&sub=traditional-lucknowi-chikankari">Traditional
-                            Lucknowi Chikankari</a>
-                        </li>
-                        <li>
-                          <a href="all-product-listing.html?category=lucknowi-chikankari&sub=white-on-white-collection">White-on-White
-                            Collection</a>
-                        </li>
-                        <li>
-                          <a href="all-product-listing.html?category=lucknowi-chikankari&sub=timeless-classics">Timeless
-                            Classics</a>
-                        </li>
-                        <li>
-                          <a href="all-product-listing.html?category=lucknowi-chikankari&sub=designer-chikankari-suits">Designer
-                            Chikankari Suits</a>
-                        </li>
-                      </ul>
-                    </div>
-                    <div class="mega-col">
-                      <h4>Jaipur Suits Collection</h4>
-                      <ul>
-                        <li>
-                          <a
-                            href="all-product-listing.html?category=jaipur-suits-collection&sub=traditional-jaipur-hand-block-prints">Traditional
-                            Jaipur Hand Block Prints</a>
-                        </li>
-                        <li>
-                          <a
-                            href="all-product-listing.html?category=jaipur-suits-collection&sub=classic-jaipuri-collection">Classic
-                            Jaipuri Collection</a>
-                        </li>
-                        <li>
-                          <a
-                            href="all-product-listing.html?category=jaipur-suits-collection&sub=designer-jaipur-suit-collection">Designer
-                            Jaipur Suit Collection</a>
-                        </li>
-                        <li>
-                          <a
-                            href="all-product-listing.html?category=jaipur-suits-collection&sub=exclusive-jaipur-collection">Exclusive
-                            Jaipur Collection</a>
-                        </li>
-                      </ul>
-                    </div>
-                    <div class="mega-col">
-                      <h4>Gujrati Prints Suits</h4>
-                      <ul>
-                        <li>
-                          <a
-                            href="all-product-listing.html?category=gujrati-prints-suits&sub=traditional-gujarati-prints">Traditional
-                            Gujarati Prints</a>
-                        </li>
-                        <li>
-                          <a
-                            href="all-product-listing.html?category=gujrati-prints-suits&sub=exclusive-gujarati-collection">Exclusive
-                            Gujarati Collection</a>
-                        </li>
-                        <li>
-                          <a href="all-product-listing.html?category=gujrati-prints-suits&sub=designer-gujarati-suits">Designer
-                            Gujarati Suits</a>
-                        </li>
-                      </ul>
-                    </div>
-                    <div class="mega-col">
-                      <h4>Madhya Pradesh Suits</h4>
-                      <ul>
-                        <li>
-                          <a
-                            href="all-product-listing.html?category=madhya-pradesh-suits&sub=traditional-regional-prints">Traditional
-                            Regional Prints</a>
-                        </li>
-                        <li>
-                          <a
-                            href="all-product-listing.html?category=madhya-pradesh-suits&sub=exclusive-madhya-pradesh-collection">Exclusive
-                            Madhya Pradesh Collection</a>
-                        </li>
-                        <li>
-                          <a
-                            href="all-product-listing.html?category=madhya-pradesh-suits&sub=designer-madhya-pradesh-suits">Designer
-                            Madhya Pradesh Suits</a>
-                        </li>
-                      </ul>
-                    </div>
-                    <div class="mega-col">
-                      <h4>Bangali Suits Collection</h4>
-                      <ul>
-                        <li>
-                          <a
-                            href="all-product-listing.html?category=bangali-suits-collection&sub=traditional-bengali-textiles">Traditional
-                            Bengali Textiles</a>
-                        </li>
-                        <li>
-                          <a
-                            href="all-product-listing.html?category=bangali-suits-collection&sub=exclusive-bengali-collection">Exclusive
-                            Bengali Collection</a>
-                        </li>
-                        <li>
-                          <a
-                            href="all-product-listing.html?category=bangali-suits-collection&sub=designer-bengali-suits">Designer
-                            Bengali Suits</a>
-                        </li>
-                      </ul>
-                    </div>
-                    <div class="mega-col">
-                      <h4>All Suits Collection</h4>
-                      <ul>
-                        <li>
-                          <a href="all-product-listing.html?category=all-suits-collection&sub=all-unstitched-suits">All
-                            Unstitched Suits</a>
-                        </li>
-                        <li>
-                          <a href="all-product-listing.html?category=all-suits-collection&sub=2-piece-suit-sets">2-Piece
-                            Suit Sets</a>
-                        </li>
-                        <li>
-                          <a href="all-product-listing.html?category=all-suits-collection&sub=3-piece-suit-sets">3-Piece
-                            Suit Sets</a>
-                        </li>
-                        <li>
-                          <a href="all-product-listing.html?category=all-suits-collection&sub=suit-sets-with-dupatta">Suit
-                            Sets with Dupatta</a>
-                        </li>
-                      </ul>
-                    </div>
+                    @foreach ($navCategories as $nc)
+                      <div class="mega-col">
+                        <h4><a href="{{ route('category.show', $nc->slug) }}">{{ $nc->name }}</a></h4>
+                        <ul>
+                          @foreach ($nc->children as $sub)
+                            <li>
+                              <a
+                                href="{{ route('category.show', ['slug' => $nc->slug, 'sub' => $sub->slug]) }}">{{ $sub->name }}</a>
+                            </li>
+                          @endforeach
+                        </ul>
+                      </div>
+                    @endforeach
                   </div>
 
-                  <a href="all-product-listing.html" class="mega-feature">
-                    <img src="{{ asset('assets/images/new/cat1.png') }}" alt="Unstitched Suit Sets" loading="lazy" />
-                    <span class="feature-text">
-                      <span class="feature-label">Handcrafted in Lucknow</span>
-                      <span class="feature-desc">Delicate hand embroidery, made to be
-                        treasured.</span>
-                      <span class="feature-link">
-                        Explore All Suits
-                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
-                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M3 12h18M15 6l6 6-6 6" />
-                        </svg>
+                  @if ($navFeature)
+                    <a href="{{ route('category.show', $navFeature->slug) }}" class="mega-feature">
+                      <img src="{{ $navFeature->image_url }}" alt="{{ $navFeature->name }}" loading="lazy" />
+                      <span class="feature-text">
+                        <span class="feature-label">{{ $navFeature->name }}</span>
+                        <span class="feature-desc">{{ $navFeature->sub_title }}</span>
+                        <span class="feature-link">
+                          Explore {{ $navFeature->name }}
+                          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12h18M15 6l6 6-6 6" />
+                          </svg>
+                        </span>
                       </span>
-                    </span>
-                  </a>
+                    </a>
+                  @endif
                 </div>
               </div>
             </li>
 
+            <!-- SHOP BY COLLECTION (dynamic: occasions, attributes, price) -->
             <li class="hasMega">
-              <a href="category-listing.html">
+              <a href="{{ route('products') }}">
                 Shop by Collection
                 <svg class="chev" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -264,282 +159,48 @@
               </a>
               <div class="mega-menu mega-collection">
                 <div class="mega-collection-inner">
-                  <div class="mega-col mega-occasion">
-                    <h4>By Occasions</h4>
-                    <ul>
-                      <li>
-                        <a href="all-product-listing.html?occasion=casual-everyday">Casual /
-                          Everyday</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?occasion=office-formal-wear">Office /
-                          Formal Wear</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?occasion=party-wear">Party Wear</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?occasion=eid-special">Eid Special</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?occasion=diwali-collection">Diwali
-                          Collection</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?occasion=ethnic-wear">Ethnic Wear</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?occasion=wedding-collection">Wedding
-                          Collection</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?occasion=haldi-mehendi">Haldi &amp;
-                          Mehendi</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?occasion=winter-collection">Winter
-                          Collection</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?occasion=summer-collection">Summer
-                          Collection</a>
-                      </li>
-                    </ul>
-                  </div>
 
-                  <div class="mega-col mega-pattern">
-                    <h4>By Pattern</h4>
-                    <ul>
-                      <li>
-                        <a href="all-product-listing.html?pattern=floral-pattern">Floral
-                          Pattern</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?pattern=buti-booti-pattern">Buti /
-                          Booti Pattern</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?pattern=all-over-embroidery">All-Over
-                          Embroidery</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?pattern=jaal-pattern">Jaal Pattern</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?pattern=paisley-buta">Paisley /
-                          Buta</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?pattern=leaf-pattern">Leaf Pattern</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?pattern=vine-bel-pattern">Vine / Bel
-                          Pattern</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?pattern=geometric-pattern">Geometric
-                          Pattern</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?pattern=border-pattern">Border
-                          Pattern</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?pattern=minimal-subtle-pattern">Minimal
-                          / Subtle Pattern</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?pattern=paseley">Paseley</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?pattern=kairry">Kairry</a>
-                      </li>
-                    </ul>
-                  </div>
+                  @if ($navOccasions->isNotEmpty())
+                    <div class="mega-col mega-occasion">
+                      <h4>By Occasions</h4>
+                      <ul>
+                        @foreach ($navOccasions as $o)
+                          <li><a href="{{ route('products', ['occasion' => [$o->id]]) }}">{{ $o->title }}</a></li>
+                        @endforeach
+                      </ul>
+                    </div>
+                  @endif
 
-                  <div class="mega-col mega-work">
-                    <h4>By Work</h4>
-                    <ul>
-                      <li>
-                        <a href="all-product-listing.html?work=hand-embroidered">Hand
-                          Embroidered</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?work=machine-embroidery">Machine
-                          Embroidery</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?work=chikankari-with-mukaish">Chikankari
-                          with Mukaish</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?work=chikankari-with-sequins">Chikankari
-                          with Sequins</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?work=chikankari-with-mirror-work">Chikankari
-                          with Mirror Work</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?work=chikankari-with-zari-work">Chikankari
-                          with Zari Work</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?work=jaali-work">Jaali Work</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?work=hand-woven">Hand Woven</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?work=hand-block-print">Hand Block
-                          Print</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?work=hand-block-print-embroidery">Hand
-                          Block Print Embroidery</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?work=hand-block-print-with-banarsi">Hand
-                          Block Print with Banarsi</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?work=pitta-mukesh-work">Pitta Mukesh
-                          Work</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?work=arri-embroidery">Arri
-                          Embroidery</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?work=tilla-embroidery">Tilla
-                          Embroidery</a>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div class="mega-col mega-fabric">
-                    <h4>By Fabric</h4>
-                    <ul>
-                      <li>
-                        <a href="all-product-listing.html?fabric=cotton">Cotton</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=taj-cotton">Taj Cotton</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=muslin">Muslin</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=mulmul">Mulmul</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=kota-doriya">Kota Doriya</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=chiffon">Chiffon</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=crepe-chiffon">Crepe
-                          Chiffon</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=crape">Crape</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=moonga-silk">Moonga Silk</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=raw-silk">Raw Silk</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=paper-silk">Paper Silk</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=maheshwari-silk">Maheshwari
-                          Silk</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=tussar-silk">Tussar Silk</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=mango-silk">Mango Silk</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=mulberry-silk">Mulberry
-                          Silk</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=kataan-silk">Kataan Silk</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=chandery-silk">Chandery
-                          Silk</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=mashru-silk">Mashru Silk</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=modal-silk">Modal Silk</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=mul-chandery">Mul Chandery</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=viscose">Viscose</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=georgette">Georgette</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=faux-georgette">Faux
-                          Georgette</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=fine-georgette">Fine
-                          Georgette</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=organza">Organza</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=pashmina">Pashmina</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=woolen">Woolen</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?fabric=russian-silk">Russian Silk</a>
-                      </li>
-                    </ul>
-                  </div>
+                  @foreach ($navAttributes as $attr)
+                    <div class="mega-col mega-{{ $attr->slug }}">
+                      <h4>By {{ $attr->name }}</h4>
+                      <ul>
+                        @foreach ($attr->values as $v)
+                          <li>
+                            <a
+                              href="{{ route('products', ['attr' => [$attr->id => [$v->id]]]) }}">{{ $v->value ?? $v->name }}</a>
+                          </li>
+                        @endforeach
+                      </ul>
+                    </div>
+                  @endforeach
 
                   <div class="mega-col mega-price">
                     <h4>By Price</h4>
                     <ul>
-                      <li>
-                        <a href="all-product-listing.html?price=0-2999">Under ₹2,999</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?price=3000-5999">₹3,000 - ₹5,999</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?price=6000-9999">₹6,000 - ₹9,999</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?price=10000-14999">₹10,000 -
-                          ₹14,999</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?price=15000-above">₹15,000 &amp;
-                          Above</a>
-                      </li>
+                      @foreach ($navPriceRanges as [$label, $pMin, $pMax])
+                        <li>
+                          <a
+                            href="{{ route('products', array_filter(['price_min' => $pMin, 'price_max' => $pMax])) }}">{{ $label }}</a>
+                        </li>
+                      @endforeach
                     </ul>
                   </div>
                 </div>
 
                 <div class="mega-strip">
                   <span>Handcrafted in Lucknow · Free shipping across India</span>
-                  <a href="all-product-listing.html">
+                  <a href="{{ route('products') }}">
                     Shop All Products
                     <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
                       stroke-linecap="round" stroke-linejoin="round">
@@ -550,58 +211,38 @@
               </div>
             </li>
 
-            <li>
-              <a href="all-product-listing.html?collection=premium-collection">Premium Suits
-                Collection</a>
-            </li>
+            <!-- First collection with "show in navbar" -->
+            @if ($featuredCol)
+              <li>
+                <a href="{{ route('products', ['collection' => [$featuredCol->id]]) }}">{{ $featuredCol->name }}</a>
+              </li>
+            @endif
 
-            <li class="hasMega hasDrop hide-lg">
-              <a href="all-product-listing.html">
-                Explore What's Trending
-                <svg class="chev" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </a>
-              <div class="mega-menu mega-drop">
-                <div class="mega-drop-inner">
-                  <div class="mega-col">
-                    <ul>
-                      <li>
-                        <a href="all-product-listing.html?collection=new-arrival">New
-                          Arrival</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?collection=best-sellers">Best
-                          Sellers</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?collection=premium-collection">Premium
-                          Collection</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?collection=exclusive-collection">Exclusive
-                          Collection</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?collection=special-offers">Special
-                          Offers</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?collection=festive-season-sale">Festive
-                          Season Sale</a>
-                      </li>
-                      <li>
-                        <a href="all-product-listing.html?collection=stock-clearance">Stock
-                          Clearance</a>
-                      </li>
-                    </ul>
+            <!-- EXPLORE WHAT'S TRENDING (dynamic: all navbar collections) -->
+            @if ($navCollections->isNotEmpty())
+              <li class="hasMega hasDrop hide-lg">
+                <a href="{{ route('products') }}">
+                  Explore What's Trending
+                  <svg class="chev" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </a>
+                <div class="mega-menu mega-drop">
+                  <div class="mega-drop-inner">
+                    <div class="mega-col">
+                      <ul>
+                        @foreach ($navCollections as $c)
+                          <li><a href="{{ route('products', ['collection' => [$c->id]]) }}">{{ $c->name }}</a></li>
+                        @endforeach
+                      </ul>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </li>
+              </li>
+            @endif
 
-            <li class="hide-lg"><a href="about.html">Our Story</a></li>
+            <li class="hide-lg"><a href="{{ route('about') }}">Our Story</a></li>
           </ul>
         </div>
 
@@ -619,39 +260,11 @@
                 autocomplete="off" />
               <div class="search-results">
                 <p class="res-title">Suggestions</p>
-                <ul class="res-list">
-                  <li data-name="mul cotton chikankari 3-piece unstitched suit white">
-                    <a href="product-detail.html">
-                      <img src="{{ asset('assets/images/new/best-img1_22_11zon.png')}}"
-                        alt="Mul Cotton Chikankari 3-Piece Unstitched Suit - White" />
-                      <span class="res-text"><b>Mul Cotton Chikankari 3-Piece Unstitched
-                          Suit</b><small>Lucknowi Chikankari</small></span>
-                      <span class="res-price">₹6,499</span>
-                    </a>
-                  </li>
-                  <li data-name="georgette mukaish chikankari unstitched suit pink">
-                    <a href="product-detail.html">
-                      <img src="{{ asset('assets/images/new/best-img2_20_11zon.png') }}"
-                        alt="Georgette Mukaish Chikankari Unstitched Suit - Pink" />
-                      <span class="res-text"><b>Georgette Mukaish Chikankari Unstitched
-                          Suit</b><small>Chikankari with Mukaish</small></span>
-                      <span class="res-price">₹8,999</span>
-                    </a>
-                  </li>
-                  <li data-name="zari work chikankari wedding unstitched suit wine">
-                    <a href="product-detail.html">
-                      <img src="{{ asset('assets/images/new/new1_10_11zon.png') }}"
-                        alt="Zari Work Chikankari Wedding Unstitched Suit - Wine" />
-                      <span class="res-text"><b>Zari Work Chikankari Wedding Unstitched
-                          Suit</b><small>Wedding Collection</small></span>
-                      <span class="res-price">₹12,499</span>
-                    </a>
-                  </li>
-                </ul>
-                <p class="res-empty">
+                <ul class="res-list"></ul>
+                <p class="res-empty" style="display:none">
                   No products found. Try a different keyword.
                 </p>
-                <a href="all-product-listing.html" class="res-all">
+                <a href="{{ route('products') }}" class="res-all">
                   View all results
                   <i class="fa-solid fa-arrow-right-long"></i>
                 </a>
@@ -659,57 +272,80 @@
             </div>
           </div>
 
+          @php $authCustomer = auth('customer')->user(); @endphp
           <div class="account-wrapper">
-            <a href="dashboard.html#tab-1" class="action-link account-btn" aria-label="Account">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"
-                stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="8" r="4.2" />
-                <path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5" />
-              </svg>
-            </a>
-            <div class="account-drop">
-              <div class="acc-profile">
-                <span class="acc-avatar">A</span>
-                <div class="acc-info">
-                  <h6>Ananya Kapoor</h6>
-                  <p>ananya@example.com</p>
+            @if ($authCustomer)
+              <a href="{{ route('user.dashboard.index') }}" class="action-link account-btn" aria-label="Account">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="4.2" />
+                  <path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5" />
+                </svg>
+              </a>
+              <div class="account-drop">
+                <div class="acc-profile">
+                  <span
+                    class="acc-avatar">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($authCustomer->name ?: 'U', 0, 1)) }}</span>
+                  <div class="acc-info">
+                    <h6>{{ $authCustomer->name }}</h6>
+                    <p>{{ $authCustomer->email }}</p>
+                  </div>
                 </div>
+                <ul class="acc-list">
+                  <li>
+                    <a href="{{ route('user.dashboard.index') }}#tab-1"><i class="fa-solid fa-table-columns"></i> My
+                      Account</a>
+                  </li>
+                  <li>
+                    <a href="{{ route('user.dashboard.index') }}#tab-2"><i class="fa-solid fa-truck-fast"></i> Track
+                      Order</a>
+                  </li>
+                  <li>
+                    <a href="{{ route('user.dashboard.index') }}#tab-3"><i class="fa-solid fa-box-open"></i> My Orders</a>
+                  </li>
+                  <li>
+                    <a href="{{ route('user.dashboard.index') }}#tab-4"><i class="fa-regular fa-heart"></i> My
+                      Wishlist</a>
+                  </li>
+                  <li>
+                    <a href="{{ route('user.dashboard.index') }}#tab-5"><i class="fa-regular fa-user"></i> My Profile</a>
+                  </li>
+                  <li>
+                    <a href="{{ route('contact') }}"><i class="fa-solid fa-headset"></i> Contact Us</a>
+                  </li>
+                  <li class="acc-out">
+                    <a href="javascript:void(0)" onclick="document.getElementById('logoutForm').submit()"><i
+                        class="fa-solid fa-right-from-bracket"></i> Sign Out</a>
+                  </li>
+                </ul>
+                <form id="logoutForm" action="{{ route('user.logout') }}" method="post" hidden>@csrf</form>
               </div>
-              <ul class="acc-list">
-                <li>
-                  <a href="dashboard.html#tab-1"><i class="fa-solid fa-table-columns"></i> My
-                    Account</a>
-                </li>
-                <li>
-                  <a href="dashboard.html#tab-2"><i class="fa-solid fa-truck-fast"></i> Track
-                    Order</a>
-                </li>
-                <li>
-                  <a href="dashboard.html#tab-3"><i class="fa-solid fa-box-open"></i> My Orders</a>
-                </li>
-                <li>
-                  <a href="dashboard.html#tab-4"><i class="fa-regular fa-heart"></i> My Wishlist</a>
-                </li>
-                <li>
-                  <a href="dashboard.html#tab-5"><i class="fa-regular fa-user"></i> My Profile</a>
-                </li>
-                <li>
-                  <a href="contact.html"><i class="fa-solid fa-headset"></i> Contact Us</a>
-                </li>
-                <li class="acc-out">
-                  <a href="javascript:void(0)"><i class="fa-solid fa-right-from-bracket"></i> Sign
-                    Out</a>
-                </li>
-              </ul>
-            </div>
+            @else
+              <button type="button" data-model=".login-pop" class="action-link account-btn" aria-label="Login">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="4.2" />
+                  <path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5" />
+                </svg>
+              </button>
+            @endif
           </div>
 
-          <button data-model=".login-pop" class="action-link" aria-label="Wishlist">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 20.5s-8-4.9-8-11A4.6 4.6 0 0112 6.8a4.6 4.6 0 018 2.7c0 6.1-8 11-8 11z" />
-            </svg>
-          </button>
+          @auth('customer')
+            <a href="{{ route('user.dashboard.index') }}#tab-4" class="action-link" aria-label="Wishlist">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20.5s-8-4.9-8-11A4.6 4.6 0 0112 6.8a4.6 4.6 0 018 2.7c0 6.1-8 11-8 11z" />
+              </svg>
+            </a>
+          @else
+            <button type="button" data-model=".login-pop" class="action-link" aria-label="Wishlist">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20.5s-8-4.9-8-11A4.6 4.6 0 0112 6.8a4.6 4.6 0 018 2.7c0 6.1-8 11-8 11z" />
+              </svg>
+            </button>
+          @endauth
 
           <button data-model=".cart-pop" class="action-link" aria-label="Bag">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"
@@ -717,7 +353,7 @@
               <path d="M5 8h14l-1 12.5H6L5 8z" />
               <path d="M8.5 8V6.5a3.5 3.5 0 017 0V8" />
             </svg>
-            <span class="count">0</span>
+            <span class="count">{{ $cartCount ?? 0 }}</span>
           </button>
         </div>
       </div>
@@ -735,20 +371,22 @@
           </button>
         </li>
         <li>
-          <a href="all-product-listing.html?collection=new-arrival">New Arrivals</a>
+          <a href="{{ route('products', ['sort' => 'newest']) }}">New Arrivals</a>
         </li>
-        <li><a href="all-product-listing.html">Shop by Style</a></li>
-        <li><a href="category-listing.html">Occasions</a></li>
-        <li><a href="category-listing.html">Pattern</a></li>
-        <li><a href="category-listing.html">Work</a></li>
-        <li><a href="category-listing.html">Fabric</a></li>
+        <li><a href="{{ route('products') }}">Shop by Style</a></li>
+        <li><a href="{{ route('products') }}">Occasions</a></li>
+        <li><a href="{{ route('products') }}">Pattern</a></li>
+        <li><a href="{{ route('products') }}">Work</a></li>
+        <li><a href="{{ route('products') }}">Fabric</a></li>
+        @if ($featuredCol)
+          <li>
+            <a href="{{ route('products', ['collection' => [$featuredCol->id]]) }}">{{ $featuredCol->name }}</a>
+          </li>
+        @endif
         <li>
-          <a href="all-product-listing.html?collection=premium-collection">Premium Suits</a>
+          <a href="{{ route('products', ['sort' => 'discount']) }}" class="qn-sale">Sale</a>
         </li>
-        <li>
-          <a href="all-product-listing.html?collection=stock-clearance" class="qn-sale">Sale</a>
-        </li>
-        <li><a href="about.html">Our Story</a></li>
+        <li><a href="{{ route('about') }}">Our Story</a></li>
       </ul>
     </nav>
   </header>
@@ -795,57 +433,41 @@
       <div class="footer-middle">
         <div class="container">
           <div class="colA">
-            <a href="index.html" class="logo"><img src="{{ asset('assets/images/logo2.png') }}" alt="" /></a>
+            <a href="{{ route('home') }}" class="logo">
+              <img src="{{ $general->footer_logo ? $general->footer_logo_url : asset('assets/images/logo2.png') }}"
+                alt="{{ $general->site_name ?: 'Orizaa in Style' }}" />
+            </a>
             <p class="brand-desc">
-              Orizaa in Style brings you hand-embroidered Lucknowi Chikankari
-              unstitched suits and premium collections, inspired by the
-              timeless art of Lucknow and ready to be tailored your way.
+              {{ $general->footer_description ?: 'Orizaa in Style brings you hand-embroidered Lucknowi Chikankari unstitched suits and premium collections, inspired by the timeless art of Lucknow and ready to be tailored your way.' }}
             </p>
             <ul class="social">
-              <li>
-                <a href="https://www.instagram.com/orizaa.style/" target="_blank" rel="noopener"
-                  aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-              </li>
-              <li>
-                <a href="https://www.facebook.com/orizaastyle/" target="_blank" rel="noopener" aria-label="Facebook"><i
-                    class="fa-brands fa-facebook-f"></i></a>
-              </li>
-              <li>
-                <a href="https://www.youtube.com/@OrizaaStyle" target="_blank" rel="noopener" aria-label="YouTube"><i
-                    class="fa-brands fa-youtube"></i></a>
-              </li>
-              <li>
-                <a href="https://wa.me/919911645425" target="_blank" rel="noopener" aria-label="WhatsApp"><i
-                    class="fa-brands fa-whatsapp"></i></a>
-              </li>
+              @foreach ($general->socialLinks() as $s)
+                <li>
+                  <a href="{{ $s['url'] }}" target="_blank" rel="noopener" aria-label="{{ $s['label'] }}">
+                    <i class="{{ $s['icon'] }}"></i>
+                  </a>
+                </li>
+              @endforeach
             </ul>
           </div>
 
           <div class="colB">
             <h5>Shop</h5>
             <ul>
-              <li><a href="all-product-listing.html">Chikankari Suits</a></li>
-              <li>
-                <a href="all-product-listing.html">Premium Collections</a>
-              </li>
-              <li>
-                <a href="all-product-listing.html">Classic Lucknowi</a>
-              </li>
-              <li><a href="all-product-listing.html">Party Wear</a></li>
-              <li>
-                <a href="all-product-listing.html">Casual / Everyday</a>
-              </li>
-              <li><a href="all-product-listing.html">New Arrivals</a></li>
-              <li><a href="all-product-listing.html">Stock Clearance</a></li>
+              @foreach ($navCategories->take(6) as $nc)
+                <li><a href="{{ route('category.show', $nc->slug) }}">{{ $nc->name }}</a></li>
+              @endforeach
+              <li><a href="{{ route('products', ['sort' => 'newest']) }}">New Arrivals</a></li>
+              <li><a href="{{ route('products', ['sort' => 'discount']) }}">Stock Clearance</a></li>
             </ul>
           </div>
 
           <div class="colC">
             <h5>Information</h5>
             <ul>
-              <li><a href="about.html">About Us</a></li>
-              <li><a href="blog.html">Blogs</a></li>
-              <li><a href="contact.html">Contact Us</a></li>
+              <li><a href="{{ route('about') }}">About Us</a></li>
+              <li><a href="{{ route('blog') }}">Blogs</a></li>
+              <li><a href="{{ route('contact') }}">Contact Us</a></li>
               <li><a href="privacy-policy.html">Privacy Policy</a></li>
               <li>
                 <a href="terms-conditions.html">Terms &amp; Conditions</a>
@@ -860,14 +482,14 @@
           <div class="colD">
             <h5>Customer Care</h5>
             <ul>
-              <li><a href="dashboard.html#tab-1">My Account</a></li>
-              <li><a href="dashboard.html#tab-3">My Orders</a></li>
-              <li><a href="dashboard.html#tab-4">Wishlist</a></li>
+              <li><a href="{{ route('user.dashboard.index') }}#tab-1">My Account</a></li>
+              <li><a href="{{ route('user.dashboard.index') }}#tab-3">My Orders</a></li>
+              <li><a href="{{ route('user.dashboard.index') }}#tab-4">Wishlist</a></li>
               <li><a href="shipping-policy.html">Shipping Information</a></li>
               <li>
                 <a href="returns-exchange.html">Returns &amp; Exchange</a>
               </li>
-              <li><a href="faqs.html">FAQs</a></li>
+              <li><a href="{{ route('faq') }}">FAQs</a></li>
             </ul>
           </div>
 
@@ -894,7 +516,7 @@
 
       <div class="footer-bottom">
         <div class="container">
-          <p class="copyright">Copyright &copy; Orizaa in Style</p>
+          <p class="copyright">{{ $general->footer_copyright ?: '© ' . date('Y') . ' ' . ($general->site_name ?: 'Orizaa in Style') }}</p>
 
           <p class="credit">
             Design &amp; Developed by
@@ -918,30 +540,44 @@
     </div>
 
     <nav class="float-menu" aria-label="Quick navigation">
-      <a href="index.html" class="float-link active"><i class="fa-solid fa-house"></i><span>Home</span></a>
+      <a href="{{ route('home') }}" class="float-link active"><i class="fa-solid fa-house"></i><span>Home</span></a>
       <button type="button" class="float-link" data-model=".ham-pop" aria-label="Menu">
         <i class="fa-solid fa-bars"></i><span>Menu</span>
       </button>
-      <a href="dashboard.html#tab-4" class="float-link">
-        <i class="fa-regular fa-heart"></i><span>Wishlist</span><b class="f-count">0</b>
+      @auth('customer')
+        <a href="{{ route('user.dashboard.index') }}#tab-4" class="float-link">
+          <i class="fa-regular fa-heart"></i><span>Wishlist</span><b class="f-count">0</b>
+        </a>
+      @else
+        <button type="button" class="float-link" data-model=".login-pop">
+          <i class="fa-regular fa-heart"></i><span>Wishlist</span><b class="f-count" data-wish-count>0</b>
+        </button>
+      @endauth
+      <a href="{{ route('cart') }}" class="float-link">
+        <i class="fa-solid fa-bag-shopping"></i><span>Bag</span><b class="f-count">{{ $cartCount ?? 0 }}</b>
       </a>
-      <a href="cart.html" class="float-link">
-        <i class="fa-solid fa-bag-shopping"></i><span>Bag</span><b class="f-count">0</b>
-      </a>
-      <a href="dashboard.html#tab-1" class="float-link">
-        <i class="fa-regular fa-user"></i><span>Account</span>
-      </a>
+      @auth('customer')
+        <a href="{{ route('user.dashboard.index') }}#tab-1" class="float-link">
+          <i class="fa-regular fa-user"></i><span>Account</span>
+        </a>
+      @else
+        <button type="button" class="float-link" data-model=".login-pop">
+          <i class="fa-regular fa-user"></i><span>Account</span>
+        </button>
+      @endauth
     </nav>
   </footer>
 
+  @if ($general->whatsapp_url)
   <div class="fixed-media">
-    <a href="https://wa.me/919911645425" target="_blank" rel="noopener" class="wts" aria-label="Chat on WhatsApp">
+    <a href="{{ $general->whatsapp_url }}" target="_blank" rel="noopener" class="wts" aria-label="Chat on WhatsApp">
       <svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <path
           d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z" />
       </svg>
     </a>
   </div>
+  @endif
 
   <!-- ===================== CART POP ===================== -->
   <div class="model cart-pop">
@@ -952,137 +588,8 @@
       </svg>
     </button>
 
-    <div class="model-body">
-      <div class="cp-head">
-        <h3>My Bag <span>3 items</span></h3>
-      </div>
-
-      <ul class="cp-list">
-        <li class="cp-item">
-          <a class="cp-img" href="javascript:void(0);">
-            <img src="{{ asset('assets/images/new/best-img1_22_11zon.png') }}"
-              alt="Mul Cotton Chikankari 3-Piece Unstitched Suit - White" width="96" height="128" loading="lazy" />
-          </a>
-          <div class="cp-info">
-            <span class="cp-cat">White-on-White</span>
-            <h4 class="cp-name">
-              <a href="javascript:void(0);">Mul Cotton Chikankari 3-Piece Unstitched Suit - White</a>
-            </h4>
-            <span class="cp-variant">White · 3-Piece Unstitched Set · Mul Cotton</span>
-            <div class="cp-price">
-              <strong>₹6,499</strong><del>₹7,999</del><span class="cp-off">19% off</span>
-            </div>
-            <div class="cp-actions">
-              <div class="qty" role="group"
-                aria-label="Quantity for Mul Cotton Chikankari 3-Piece Unstitched Suit - White">
-                <button type="button" class="qty-minus" aria-label="Decrease quantity">
-                  <i class="fa-solid fa-minus" aria-hidden="true"></i>
-                </button>
-                <input type="text" inputmode="numeric" value="1" aria-label="Quantity" />
-                <button type="button" class="qty-plus" aria-label="Increase quantity">
-                  <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                </button>
-              </div>
-              <button type="button" class="cp-remove">
-                <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
-                Remove
-              </button>
-            </div>
-          </div>
-        </li>
-
-        <li class="cp-item">
-          <a class="cp-img" href="javascript:void(0);">
-            <img src="{{ asset('assets/images/new/best-img2_20_11zon.png') }}"
-              alt="Georgette Mukaish Chikankari Unstitched Suit - Pink" width="96" height="128" loading="lazy" />
-          </a>
-          <div class="cp-info">
-            <span class="cp-cat">Mukaish Work</span>
-            <h4 class="cp-name">
-              <a href="javascript:void(0);">Georgette Mukaish Chikankari Unstitched Suit - Pink</a>
-            </h4>
-            <span class="cp-variant">Pink · Unstitched Set · Georgette</span>
-            <div class="cp-price">
-              <strong>₹8,999</strong><del>₹10,999</del><span class="cp-off">18% off</span>
-            </div>
-            <div class="cp-actions">
-              <div class="qty" role="group"
-                aria-label="Quantity for Georgette Mukaish Chikankari Unstitched Suit - Pink">
-                <button type="button" class="qty-minus" aria-label="Decrease quantity">
-                  <i class="fa-solid fa-minus" aria-hidden="true"></i>
-                </button>
-                <input type="text" inputmode="numeric" value="1" aria-label="Quantity" />
-                <button type="button" class="qty-plus" aria-label="Increase quantity">
-                  <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                </button>
-              </div>
-              <button type="button" class="cp-remove">
-                <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
-                Remove
-              </button>
-            </div>
-          </div>
-        </li>
-
-        <li class="cp-item">
-          <a class="cp-img" href="javascript:void(0);">
-            <img src="{{ asset('assets/images/new/best-img5_14_11zon.png') }}"
-              alt="Floral Chikankari 2-Piece Unstitched Set - Lavender" width="96" height="128" loading="lazy" />
-          </a>
-          <div class="cp-info">
-            <span class="cp-cat">2-Piece Set</span>
-            <h4 class="cp-name">
-              <a href="javascript:void(0);">Floral Chikankari 2-Piece Unstitched Set - Lavender</a>
-            </h4>
-            <span class="cp-variant">Lavender · 2-Piece Unstitched Set · Floral Pattern</span>
-            <div class="cp-price">
-              <strong>₹3,999</strong><del>₹4,999</del><span class="cp-off">20% off</span>
-            </div>
-            <div class="cp-actions">
-              <div class="qty" role="group"
-                aria-label="Quantity for Floral Chikankari 2-Piece Unstitched Set - Lavender">
-                <button type="button" class="qty-minus" aria-label="Decrease quantity">
-                  <i class="fa-solid fa-minus" aria-hidden="true"></i>
-                </button>
-                <input type="text" inputmode="numeric" value="1" aria-label="Quantity" />
-                <button type="button" class="qty-plus" aria-label="Increase quantity">
-                  <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                </button>
-              </div>
-              <button type="button" class="cp-remove">
-                <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
-                Remove
-              </button>
-            </div>
-          </div>
-        </li>
-      </ul>
-
-      <!-- empty state: show when bag is empty, hide .cp-list and .cp-foot -->
-      <div class="cp-empty" hidden>
-        <span class="cp-empty-icon"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i></span>
-        <h4>Your bag is empty</h4>
-        <p>
-          Explore our latest hand-embroidered Chikankari unstitched suits and
-          sets.
-        </p>
-        <a href="/all-products" class="btn btn-primary">Shop Chikankari Suits</a>
-      </div>
-
-      <div class="cp-foot">
-        <div class="cp-total">
-          <span>Subtotal</span>
-          <strong>₹19,497</strong>
-        </div>
-        <p class="cp-note">
-          <i class="fa-solid fa-truck-fast" aria-hidden="true"></i>
-          You have unlocked FREE shipping. Coupons are applied at checkout.
-        </p>
-        <div class="cp-btns">
-          <a href="cart.html" class="btn btn-outline-primary">View Bag</a>
-          <a href="checkout.html" class="btn btn-primary">Checkout</a>
-        </div>
-      </div>
+    <div class="model-body" id="miniCartBody">
+      @include('layouts.mini-cart', ['miniCart' => $miniCart ?? null])
     </div>
   </div>
 
@@ -1094,8 +601,9 @@
           <span>Back</span>
         </button>
 
-        <a href="index.html" class="ham-logo">
-          <img src="{{ asset('assets/images/logo2.png') }}" alt="Orizaa in Style" title="Orizaa in Style" />
+        <a href="{{ route('home') }}" class="ham-logo">
+          <img src="{{ $general->header_logo ? $general->header_logo_url : asset('assets/images/logo2.png') }}"
+            alt="{{ $general->site_name ?: 'Orizaa in Style' }}" title="{{ $general->site_name ?: 'Orizaa in Style' }}" />
         </a>
 
         <button class="close close-btn" type="button" aria-label="Close menu">
@@ -1107,7 +615,7 @@
         <!-- MAIN MENU -->
         <div class="ham-view is-active" data-ham-view="main" data-ham-title="Menu">
           <ul class="ham-list">
-            <li class="active"><a href="index.html">Home</a></li>
+            <li class="active"><a href="{{ route('home') }}">Home</a></li>
             <li>
               <button type="button" class="ham-link" data-ham-open="style">
                 <span class="ham-link-text">Shop by Style</span>
@@ -1120,24 +628,27 @@
                 <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
               </button>
             </li>
+            @if ($featuredCol)
+              <li>
+                <a href="{{ route('products', ['collection' => [$featuredCol->id]]) }}">{{ $featuredCol->name }}</a>
+              </li>
+            @endif
+            @if ($navCollections->isNotEmpty())
+              <li>
+                <button type="button" class="ham-link" data-ham-open="trending">
+                  <span class="ham-link-text">Explore What's Trending</span>
+                  <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                </button>
+              </li>
+            @endif
             <li>
-              <a href="all-product-listing.html?collection=premium-collection">Premium Suits
-                Collection</a>
+              <a href="{{ route('products', ['sort' => 'discount']) }}">Sale</a>
             </li>
-            <li>
-              <button type="button" class="ham-link" data-ham-open="trending">
-                <span class="ham-link-text">Explore What's Trending</span>
-                <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-              </button>
-            </li>
-            <li>
-              <a href="all-product-listing.html?collection=stock-clearance">Sale</a>
-            </li>
-            <li><a href="about.html">Our Story</a></li>
-            <li><a href="blog.html">The Orizaa Journal</a></li>
-            <li><a href="dashboard.html#tab-2">Track Order</a></li>
+            <li><a href="{{ route('about') }}">Our Story</a></li>
+            <li><a href="{{ route('blog') }}">The Orizaa Journal</a></li>
+            <li><a href="{{ route('user.dashboard.index') }}#tab-2">Track Order</a></li>
             <li><a href="returns-exchange.html">Returns</a></li>
-            <li><a href="contact.html">Contact Us</a></li>
+            <li><a href="{{ route('contact') }}">Contact Us</a></li>
           </ul>
         </div>
 
@@ -1150,209 +661,36 @@
             </p>
           </div>
           <ul class="ham-list">
-            <li>
-              <button type="button" class="ham-link" data-ham-open="style-chikankari">
-                <span class="ham-link-text">Lucknowi Chikankari</span>
-                <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="ham-link" data-ham-open="style-jaipur">
-                <span class="ham-link-text">Jaipur Suits Collection</span>
-                <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="ham-link" data-ham-open="style-gujrati">
-                <span class="ham-link-text">Gujrati Prints Suits</span>
-                <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="ham-link" data-ham-open="style-mp">
-                <span class="ham-link-text">Madhya Pradesh Suits</span>
-                <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="ham-link" data-ham-open="style-bangali">
-                <span class="ham-link-text">Bangali Suits Collection</span>
-                <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="ham-link" data-ham-open="style-all">
-                <span class="ham-link-text">All Suits Collection</span>
-                <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-              </button>
-            </li>
-            <li>
-              <a href="all-product-listing.html">Explore All Suits &rarr;</a>
-            </li>
+            @foreach ($navCategories as $nc)
+              <li>
+                <button type="button" class="ham-link" data-ham-open="style-{{ $nc->slug }}">
+                  <span class="ham-link-text">{{ $nc->name }}</span>
+                  <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                </button>
+              </li>
+            @endforeach
+            <li><a href="{{ route('products') }}">Explore All Suits &rarr;</a></li>
           </ul>
         </div>
 
-        <div class="ham-view" data-ham-view="style-chikankari" data-ham-title="Shop by Style" aria-hidden="true">
-          <div class="ham-head">
-            <h3 class="ham-title">Lucknowi Chikankari</h3>
-            <p class="ham-sub">
-              Delicate hand embroidery, handcrafted in Lucknow.
-            </p>
+        {{-- one sub-view per category --}}
+        @foreach ($navCategories as $nc)
+          <div class="ham-view" data-ham-view="style-{{ $nc->slug }}" data-ham-title="Shop by Style" aria-hidden="true">
+            <div class="ham-head">
+              <h3 class="ham-title">{{ $nc->name }}</h3>
+              @if ($nc->sub_title)
+                <p class="ham-sub">{{ $nc->sub_title }}</p>
+              @endif
+            </div>
+            <ul class="ham-list ham-list--sub">
+              @foreach ($nc->children as $sub)
+                <li><a href="{{ route('category.show', ['slug' => $nc->slug, 'sub' => $sub->slug]) }}">{{ $sub->name }}</a>
+                </li>
+              @endforeach
+              <li><a href="{{ route('category.show', $nc->slug) }}">Explore All {{ $nc->name }} &rarr;</a></li>
+            </ul>
           </div>
-          <ul class="ham-list ham-list--sub">
-            <li>
-              <a href="all-product-listing.html?category=lucknowi-chikankari&amp;sub=traditional-lucknowi-chikankari">Traditional
-                Lucknowi Chikankari</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=lucknowi-chikankari&amp;sub=white-on-white-collection">White-on-White
-                Collection</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=lucknowi-chikankari&amp;sub=timeless-classics">Timeless
-                Classics</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=lucknowi-chikankari&amp;sub=designer-chikankari-suits">Designer
-                Chikankari Suits</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=lucknowi-chikankari">Explore All Chikankari
-                &rarr;</a>
-            </li>
-          </ul>
-        </div>
-
-        <div class="ham-view" data-ham-view="style-jaipur" data-ham-title="Shop by Style" aria-hidden="true">
-          <div class="ham-head">
-            <h3 class="ham-title">Jaipur Suits Collection</h3>
-          </div>
-          <ul class="ham-list ham-list--sub">
-            <li>
-              <a
-                href="all-product-listing.html?category=jaipur-suits-collection&amp;sub=traditional-jaipur-hand-block-prints">Traditional
-                Jaipur Hand Block Prints</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=jaipur-suits-collection&amp;sub=classic-jaipuri-collection">Classic
-                Jaipuri Collection</a>
-            </li>
-            <li>
-              <a
-                href="all-product-listing.html?category=jaipur-suits-collection&amp;sub=designer-jaipur-suit-collection">Designer
-                Jaipur Suit Collection</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=jaipur-suits-collection&amp;sub=exclusive-jaipur-collection">Exclusive
-                Jaipur Collection</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=jaipur-suits-collection">Explore All Jaipur Suits
-                &rarr;</a>
-            </li>
-          </ul>
-        </div>
-
-        <div class="ham-view" data-ham-view="style-gujrati" data-ham-title="Shop by Style" aria-hidden="true">
-          <div class="ham-head">
-            <h3 class="ham-title">Gujrati Prints Suits</h3>
-          </div>
-          <ul class="ham-list ham-list--sub">
-            <li>
-              <a href="all-product-listing.html?category=gujrati-prints-suits&amp;sub=traditional-gujarati-prints">Traditional
-                Gujarati Prints</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=gujrati-prints-suits&amp;sub=exclusive-gujarati-collection">Exclusive
-                Gujarati Collection</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=gujrati-prints-suits&amp;sub=designer-gujarati-suits">Designer
-                Gujarati Suits</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=gujrati-prints-suits">Explore All Gujarati Suits
-                &rarr;</a>
-            </li>
-          </ul>
-        </div>
-
-        <div class="ham-view" data-ham-view="style-mp" data-ham-title="Shop by Style" aria-hidden="true">
-          <div class="ham-head">
-            <h3 class="ham-title">Madhya Pradesh Suits</h3>
-          </div>
-          <ul class="ham-list ham-list--sub">
-            <li>
-              <a href="all-product-listing.html?category=madhya-pradesh-suits&amp;sub=traditional-regional-prints">Traditional
-                Regional Prints</a>
-            </li>
-            <li>
-              <a
-                href="all-product-listing.html?category=madhya-pradesh-suits&amp;sub=exclusive-madhya-pradesh-collection">Exclusive
-                Madhya Pradesh Collection</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=madhya-pradesh-suits&amp;sub=designer-madhya-pradesh-suits">Designer
-                Madhya Pradesh Suits</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=madhya-pradesh-suits">Explore All Madhya Pradesh
-                Suits &rarr;</a>
-            </li>
-          </ul>
-        </div>
-
-        <div class="ham-view" data-ham-view="style-bangali" data-ham-title="Shop by Style" aria-hidden="true">
-          <div class="ham-head">
-            <h3 class="ham-title">Bangali Suits Collection</h3>
-          </div>
-          <ul class="ham-list ham-list--sub">
-            <li>
-              <a href="all-product-listing.html?category=bangali-suits-collection&amp;sub=traditional-bengali-textiles">Traditional
-                Bengali Textiles</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=bangali-suits-collection&amp;sub=exclusive-bengali-collection">Exclusive
-                Bengali Collection</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=bangali-suits-collection&amp;sub=designer-bengali-suits">Designer
-                Bengali Suits</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=bangali-suits-collection">Explore All Bengali
-                Suits &rarr;</a>
-            </li>
-          </ul>
-        </div>
-
-        <div class="ham-view" data-ham-view="style-all" data-ham-title="Shop by Style" aria-hidden="true">
-          <div class="ham-head">
-            <h3 class="ham-title">All Suits Collection</h3>
-          </div>
-          <ul class="ham-list ham-list--sub">
-            <li>
-              <a href="all-product-listing.html?category=all-suits-collection&amp;sub=all-unstitched-suits">All
-                Unstitched Suits</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=all-suits-collection&amp;sub=2-piece-suit-sets">2-Piece
-                Suit Sets</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=all-suits-collection&amp;sub=3-piece-suit-sets">3-Piece
-                Suit Sets</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=all-suits-collection&amp;sub=suit-sets-with-dupatta">Suit
-                Sets with Dupatta</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?category=all-suits-collection">Explore All Suits
-                &rarr;</a>
-            </li>
-          </ul>
-        </div>
+        @endforeach
 
         <!-- SHOP BY COLLECTION -->
         <div class="ham-view" data-ham-view="collection" data-ham-title="Shop by Collection" aria-hidden="true">
@@ -1360,39 +698,29 @@
             <h3 class="ham-title">Shop by Collection</h3>
           </div>
           <ul class="ham-list">
-            <li>
-              <button type="button" class="ham-link" data-ham-open="collection-occasion">
-                <span class="ham-link-text">By Occasions</span>
-                <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="ham-link" data-ham-open="collection-pattern">
-                <span class="ham-link-text">By Pattern</span>
-                <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="ham-link" data-ham-open="collection-work">
-                <span class="ham-link-text">By Work</span>
-                <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="ham-link" data-ham-open="collection-fabric">
-                <span class="ham-link-text">By Fabric</span>
-                <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-              </button>
-            </li>
+            @if ($navOccasions->isNotEmpty())
+              <li>
+                <button type="button" class="ham-link" data-ham-open="collection-occasion">
+                  <span class="ham-link-text">By Occasions</span>
+                  <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                </button>
+              </li>
+            @endif
+            @foreach ($navAttributes as $attr)
+              <li>
+                <button type="button" class="ham-link" data-ham-open="collection-attr-{{ $attr->id }}">
+                  <span class="ham-link-text">By {{ $attr->name }}</span>
+                  <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                </button>
+              </li>
+            @endforeach
             <li>
               <button type="button" class="ham-link" data-ham-open="collection-price">
                 <span class="ham-link-text">By Price</span>
                 <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
               </button>
             </li>
-            <li>
-              <a href="all-product-listing.html">Shop All Products &rarr;</a>
-            </li>
+            <li><a href="{{ route('products') }}">Shop All Products &rarr;</a></li>
           </ul>
         </div>
 
@@ -1402,250 +730,37 @@
             <h3 class="ham-title">By Occasions</h3>
           </div>
           <ul class="ham-list ham-list--sub">
-            <li>
-              <a href="all-product-listing.html?occasion=casual-everyday">Casual / Everyday</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?occasion=office-formal-wear">Office / Formal Wear</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?occasion=party-wear">Party Wear</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?occasion=eid-special">Eid Special</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?occasion=diwali-collection">Diwali Collection</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?occasion=ethnic-wear">Ethnic Wear</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?occasion=wedding-collection">Wedding Collection</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?occasion=haldi-mehendi">Haldi &amp; Mehendi</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?occasion=winter-collection">Winter Collection</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?occasion=summer-collection">Summer Collection</a>
-            </li>
+            @foreach ($navOccasions as $o)
+              <li><a href="{{ route('products', ['occasion' => [$o->id]]) }}">{{ $o->title }}</a></li>
+            @endforeach
           </ul>
         </div>
 
-        <div class="ham-view" data-ham-view="collection-pattern" data-ham-title="Shop by Collection" aria-hidden="true">
-          <div class="ham-head">
-            <h3 class="ham-title">By Pattern</h3>
+        @foreach ($navAttributes as $attr)
+          <div class="ham-view" data-ham-view="collection-attr-{{ $attr->id }}" data-ham-title="Shop by Collection"
+            aria-hidden="true">
+            <div class="ham-head">
+              <h3 class="ham-title">By {{ $attr->name }}</h3>
+            </div>
+            <ul class="ham-list ham-list--sub">
+              @foreach ($attr->values as $v)
+                <li><a href="{{ route('products', ['attr' => [$attr->id => [$v->id]]]) }}">{{ $v->value ?? $v->name }}</a>
+                </li>
+              @endforeach
+            </ul>
           </div>
-          <ul class="ham-list ham-list--sub">
-            <li>
-              <a href="all-product-listing.html?pattern=floral-pattern">Floral Pattern</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?pattern=buti-booti-pattern">Buti / Booti Pattern</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?pattern=all-over-embroidery">All-Over Embroidery</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?pattern=jaal-pattern">Jaal Pattern</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?pattern=paisley-buta">Paisley / Buta</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?pattern=leaf-pattern">Leaf Pattern</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?pattern=vine-bel-pattern">Vine / Bel Pattern</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?pattern=geometric-pattern">Geometric Pattern</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?pattern=border-pattern">Border Pattern</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?pattern=minimal-subtle-pattern">Minimal / Subtle
-                Pattern</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?pattern=paseley">Paseley</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?pattern=kairry">Kairry</a>
-            </li>
-          </ul>
-        </div>
-
-        <div class="ham-view" data-ham-view="collection-work" data-ham-title="Shop by Collection" aria-hidden="true">
-          <div class="ham-head">
-            <h3 class="ham-title">By Work</h3>
-          </div>
-          <ul class="ham-list ham-list--sub">
-            <li>
-              <a href="all-product-listing.html?work=hand-embroidered">Hand Embroidered</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?work=machine-embroidery">Machine Embroidery</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?work=chikankari-with-mukaish">Chikankari with Mukaish</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?work=chikankari-with-sequins">Chikankari with Sequins</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?work=chikankari-with-mirror-work">Chikankari with Mirror
-                Work</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?work=chikankari-with-zari-work">Chikankari with Zari
-                Work</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?work=jaali-work">Jaali Work</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?work=hand-woven">Hand Woven</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?work=hand-block-print">Hand Block Print</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?work=hand-block-print-embroidery">Hand Block Print
-                Embroidery</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?work=hand-block-print-with-banarsi">Hand Block Print with
-                Banarsi</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?work=pitta-mukesh-work">Pitta Mukesh Work</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?work=arri-embroidery">Arri Embroidery</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?work=tilla-embroidery">Tilla Embroidery</a>
-            </li>
-          </ul>
-        </div>
-
-        <div class="ham-view" data-ham-view="collection-fabric" data-ham-title="Shop by Collection" aria-hidden="true">
-          <div class="ham-head">
-            <h3 class="ham-title">By Fabric</h3>
-          </div>
-          <ul class="ham-list ham-list--sub">
-            <li>
-              <a href="all-product-listing.html?fabric=cotton">Cotton</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=taj-cotton">Taj Cotton</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=muslin">Muslin</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=mulmul">Mulmul</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=kota-doriya">Kota Doriya</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=chiffon">Chiffon</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=crepe-chiffon">Crepe Chiffon</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=crape">Crape</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=moonga-silk">Moonga Silk</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=raw-silk">Raw Silk</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=paper-silk">Paper Silk</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=maheshwari-silk">Maheshwari Silk</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=tussar-silk">Tussar Silk</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=mango-silk">Mango Silk</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=mulberry-silk">Mulberry Silk</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=kataan-silk">Kataan Silk</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=chandery-silk">Chandery Silk</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=mashru-silk">Mashru Silk</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=modal-silk">Modal Silk</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=mul-chandery">Mul Chandery</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=viscose">Viscose</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=georgette">Georgette</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=faux-georgette">Faux Georgette</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=fine-georgette">Fine Georgette</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=organza">Organza</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=pashmina">Pashmina</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=woolen">Woolen</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?fabric=russian-silk">Russian Silk</a>
-            </li>
-          </ul>
-        </div>
+        @endforeach
 
         <div class="ham-view" data-ham-view="collection-price" data-ham-title="Shop by Collection" aria-hidden="true">
           <div class="ham-head">
             <h3 class="ham-title">By Price</h3>
           </div>
           <ul class="ham-list ham-list--sub">
-            <li>
-              <a href="all-product-listing.html?price=0-2999">Under ₹2,999</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?price=3000-5999">₹3,000 - ₹5,999</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?price=6000-9999">₹6,000 - ₹9,999</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?price=10000-14999">₹10,000 - ₹14,999</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?price=15000-above">₹15,000 &amp; Above</a>
-            </li>
+            @foreach ($navPriceRanges as [$label, $pMin, $pMax])
+              <li><a
+                  href="{{ route('products', array_filter(['price_min' => $pMin, 'price_max' => $pMax])) }}">{{ $label }}</a>
+              </li>
+            @endforeach
           </ul>
         </div>
 
@@ -1655,45 +770,22 @@
             <h3 class="ham-title">Explore What's Trending</h3>
           </div>
           <ul class="ham-list ham-list--sub">
-            <li>
-              <a href="all-product-listing.html?collection=new-arrival">New Arrival</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?collection=best-sellers">Best Sellers</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?collection=premium-collection">Premium Collection</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?collection=exclusive-collection">Exclusive Collection</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?collection=special-offers">Special Offers</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?collection=festive-season-sale">Festive Season Sale</a>
-            </li>
-            <li>
-              <a href="all-product-listing.html?collection=stock-clearance">Stock Clearance</a>
-            </li>
+            @foreach ($navCollections as $c)
+              <li><a href="{{ route('products', ['collection' => [$c->id]]) }}">{{ $c->name }}</a></li>
+            @endforeach
           </ul>
         </div>
       </div>
 
       <div class="ham-bottom">
         <div class="ham-social">
-          <a href="https://www.facebook.com/orizaastyle/" target="_blank" rel="noopener" title="Facebook"
-            aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-          <a href="https://www.instagram.com/orizaa.style/" target="_blank" rel="noopener" title="Instagram"
-            aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-
-          <a href="https://www.youtube.com/@OrizaaStyle" target="_blank" rel="noopener" title="YouTube"
-            aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-          <a href="https://wa.me/919911645425" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><i
-              class="fa-brands fa-whatsapp"></i></a>
+          @foreach ($general->socialLinks() as $s)
+            <a href="{{ $s['url'] }}" target="_blank" rel="noopener" title="{{ $s['label'] }}"
+              aria-label="{{ $s['label'] }}"><i class="{{ $s['icon'] }}"></i></a>
+          @endforeach
         </div>
 
-        <a href="all-product-listing.html?collection=new-arrival" class="btn btn-primary header-cta">
+        <a href="{{ route('products', ['sort' => 'newest']) }}" class="btn btn-primary header-cta">
           <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
           Shop New Arrivals
         </a>
@@ -1701,132 +793,134 @@
     </div>
   </div>
 
-  <!-- ===================== LOGIN POP ===================== -->
-  <div class="model login-pop">
-    <button class="close" type="button">
-      <p>Close</p>
-      <svg width="20" height="20" viewBox="0 0 26 26" fill="none">
-        <path d="M0.5 0.5L25.5 25.5M0.5 25.5L25.5 0.5" stroke="black" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    </button>
+  @guest('customer')
+    <!-- ===================== LOGIN POP ===================== -->
+    <div class="model login-pop">
+      <button class="close" type="button">
+        <p>Close</p>
+        <svg width="20" height="20" viewBox="0 0 26 26" fill="none">
+          <path d="M0.5 0.5L25.5 25.5M0.5 25.5L25.5 0.5" stroke="black" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
 
-    <div class="model-body">
-      <a href="javascript:void(0);" class="pop-logo" aria-label="Orizaa Home">
-        <img src="{{ asset('assets/images/logo.jpeg') }}" alt="" />
-      </a>
+      <div class="model-body">
+        <a href="javascript:void(0);" class="pop-logo" aria-label="Orizaa Home">
+          <img src="{{ $general->footer_logo_url }}" alt="{{ $general->site_name ?: 'Orizaa in Style' }}" />
+        </a>
 
-      <div class="pop-title">
-        <h3>Welcome Back</h3>
-        <p>
-          Login or create an account to track your orders, save your wishlist
-          and check out faster.
-        </p>
-      </div>
-
-      <ul class="tab-nav">
-        <li class="active" data-tab="pop-login">Login</li>
-        <li data-tab="pop-register">Create Account</li>
-      </ul>
-
-      <div class="tab-nav-content">
-        <!-- LOGIN -->
-        <div class="tabs active" data-tab="pop-login">
-          <form class="form pop-form" novalidate>
-            <div class="form-group">
-              <input type="text" id="popLoginId" name="login_id" placeholder=" " autocomplete="username" />
-              <label for="popLoginId">Email or Mobile Number</label>
-            </div>
-            <div class="form-group">
-              <input type="password" id="popLoginPass" name="password" placeholder=" "
-                autocomplete="current-password" />
-              <label for="popLoginPass">Password</label>
-            </div>
-            <div class="pop-meta">
-              <a href="javascript:void(0);">Forgot password?</a>
-            </div>
-            <button type="submit" class="btn btn-primary pop-submit">
-              Login
-            </button>
-          </form>
-
-          <div class="pop-divider"><span>or</span></div>
-
-          <button type="button" class="pop-google">
-            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-              <path fill="#EA4335"
-                d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-              <path fill="#4285F4"
-                d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-              <path fill="#FBBC05"
-                d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-              <path fill="#34A853"
-                d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
-            </svg>
-            Continue with Google
-          </button>
+        <div class="pop-title">
+          <h3>Welcome Back</h3>
+          <p>
+            Login or create an account to track your orders, save your wishlist
+            and check out faster.
+          </p>
         </div>
 
-        <!-- CREATE ACCOUNT -->
-        <div class="tabs" data-tab="pop-register">
-          <form class="form pop-form" novalidate>
-            <div class="form-group">
-              <input type="text" id="popRegName" name="full_name" placeholder=" " autocomplete="name" />
-              <label for="popRegName">Full Name</label>
-            </div>
-            <div class="form-group">
-              <input type="email" id="popRegEmail" name="email" placeholder=" " autocomplete="email" />
-              <label for="popRegEmail">Email Address</label>
-            </div>
-            <div class="pop-row">
+        <ul class="tab-nav">
+          <li class="active" data-tab="pop-login">Login</li>
+          <li data-tab="pop-register">Create Account</li>
+        </ul>
+
+        <div class="tab-nav-content">
+          <!-- LOGIN -->
+          <div class="tabs active" data-tab="pop-login">
+            <form class="form pop-form" novalidate>
               <div class="form-group">
-                <input type="tel" id="popRegMobile" name="mobile" placeholder=" " inputmode="numeric" maxlength="10"
-                  autocomplete="tel" />
-                <label for="popRegMobile">Mobile Number</label>
+                <input type="text" id="popLoginId" name="login_id" placeholder=" " autocomplete="username" />
+                <label for="popLoginId">Email or Mobile Number</label>
               </div>
               <div class="form-group">
-                <input type="tel" id="popRegAlt" name="alternate_mobile" placeholder=" " inputmode="numeric"
-                  maxlength="10" autocomplete="off" />
-                <label for="popRegAlt">Alternate (optional)</label>
+                <input type="password" id="popLoginPass" name="password" placeholder=" "
+                  autocomplete="current-password" />
+                <label for="popLoginPass">Password</label>
               </div>
-            </div>
-            <div class="form-group">
-              <input type="password" id="popRegPass" name="password" placeholder=" " autocomplete="new-password" />
-              <label for="popRegPass">Create Password</label>
-            </div>
-            <div class="form-group">
-              <input type="password" id="popRegConfirm" name="password_confirmation" placeholder=" "
-                autocomplete="new-password" />
-              <label for="popRegConfirm">Confirm Password</label>
-            </div>
-            <button type="submit" class="btn btn-primary pop-submit">
-              Create My Account
+              <div class="pop-meta">
+                <a href="javascript:void(0);">Forgot password?</a>
+              </div>
+              <button type="submit" class="btn btn-primary pop-submit">
+                Login
+              </button>
+            </form>
+
+            <div class="pop-divider"><span>or</span></div>
+
+            <button type="button" class="pop-google">
+              <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#EA4335"
+                  d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                <path fill="#4285F4"
+                  d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                <path fill="#FBBC05"
+                  d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                <path fill="#34A853"
+                  d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+              </svg>
+              Continue with Google
             </button>
-            <p class="pop-note">
-              By continuing, you agree to our
-              <a href="javascript:void(0);">Terms &amp; Conditions</a> and
-              <a href="javascript:void(0);">Privacy Policy</a>.
-            </p>
-          </form>
+          </div>
 
-          <div class="pop-divider"><span>or</span></div>
+          <!-- CREATE ACCOUNT -->
+          <div class="tabs" data-tab="pop-register">
+            <form class="form pop-form" novalidate>
+              <div class="form-group">
+                <input type="text" id="popRegName" name="full_name" placeholder=" " autocomplete="name" />
+                <label for="popRegName">Full Name</label>
+              </div>
+              <div class="form-group">
+                <input type="email" id="popRegEmail" name="email" placeholder=" " autocomplete="email" />
+                <label for="popRegEmail">Email Address</label>
+              </div>
+              <div class="pop-row">
+                <div class="form-group">
+                  <input type="tel" id="popRegMobile" name="mobile" placeholder=" " inputmode="numeric" maxlength="10"
+                    autocomplete="tel" />
+                  <label for="popRegMobile">Mobile Number</label>
+                </div>
+                <div class="form-group">
+                  <input type="tel" id="popRegAlt" name="alternate_mobile" placeholder=" " inputmode="numeric"
+                    maxlength="10" autocomplete="off" />
+                  <label for="popRegAlt">Alternate (optional)</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <input type="password" id="popRegPass" name="password" placeholder=" " autocomplete="new-password" />
+                <label for="popRegPass">Create Password</label>
+              </div>
+              <div class="form-group">
+                <input type="password" id="popRegConfirm" name="password_confirmation" placeholder=" "
+                  autocomplete="new-password" />
+                <label for="popRegConfirm">Confirm Password</label>
+              </div>
+              <button type="submit" class="btn btn-primary pop-submit">
+                Create My Account
+              </button>
+              <p class="pop-note">
+                By continuing, you agree to our
+                <a href="javascript:void(0);">Terms &amp; Conditions</a> and
+                <a href="javascript:void(0);">Privacy Policy</a>.
+              </p>
+            </form>
 
-          <button type="button" class="pop-google">
-            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-              <path fill="#EA4335"
-                d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-              <path fill="#4285F4"
-                d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-              <path fill="#FBBC05"
-                d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-              <path fill="#34A853"
-                d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
-            </svg>
-            Continue with Google
-          </button>
+            <div class="pop-divider"><span>or</span></div>
+
+            <button type="button" class="pop-google">
+              <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#EA4335"
+                  d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                <path fill="#4285F4"
+                  d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                <path fill="#FBBC05"
+                  d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                <path fill="#34A853"
+                  d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+              </svg>
+              Continue with Google
+            </button>
+          </div>
         </div>
       </div>
     </div>
-  </div>
+  @endguest
 
   <!-- ===================== QUICK VIEW POP ===================== -->
   <div class="model product-view-pop">
@@ -1837,129 +931,113 @@
 
       <div class="pvp-grid">
         <div class="pvp-visual">
-          <img src="{{ asset('assets/images/new/best-img1_22_11zon.png') }}"
-            alt="Mul Cotton Chikankari 3-Piece Unstitched Suit - White" />
-          <span class="pvp-badge">Bestseller</span>
+          <img src="" alt="" id="pvpImg" />
+          <span class="pvp-badge" id="pvpBadge" style="display:none"></span>
         </div>
 
         <div class="pvp-content">
           <div class="pvp-meta">
-            <span class="pvp-cat">White-on-White</span>
-            <span class="pvp-rate"><i class="fa-solid fa-star"></i> 4.8</span>
+            <span class="pvp-cat" id="pvpCat"></span>
+            <span class="pvp-rate" id="pvpRate" style="display:none"><i class="fa-solid fa-star"></i>
+              <span></span></span>
           </div>
 
-          <h4 class="pvp-title">
-            Mul Cotton Chikankari 3-Piece Unstitched Suit - White
-          </h4>
+          <h4 class="pvp-title" id="pvpTitle">Loading...</h4>
 
           <div class="pvp-price">
-            <span class="price-now">₹6,499</span>
-            <del class="price-old">₹7,999</del>
-            <span class="price-off">19% OFF</span>
+            <span class="price-now" id="pvpPrice"></span>
+            <del class="price-old" id="pvpOld"></del>
+            <span class="price-off" id="pvpOff"></span>
           </div>
 
-          <p class="pvp-desc">
-            Hand-embroidered Lucknowi Chikankari on soft mul cotton, supplied
-            as an unstitched set so you can get it tailored exactly your way.
-          </p>
+          <p class="pvp-desc" id="pvpDesc"></p>
 
-          <div class="pvp-size">
-            <span class="pvp-label">Select Set Type</span>
-            <div class="pvp-size-list">
-              <input type="radio" name="pvpSet" id="pvpT2" />
-              <label for="pvpT2">2-Piece</label>
-              <input type="radio" name="pvpSet" id="pvpT3" checked />
-              <label for="pvpT3">3-Piece</label>
-              <input type="radio" name="pvpSet" id="pvpT4" />
-              <label for="pvpT4">With Dupatta</label>
-            </div>
-          </div>
+          <div id="pvpOptions"></div>
+          <p class="info-stock" id="pvpStock" style="margin:8px 0"></p>
 
           <div class="pvp-actions">
             <div class="pvp-qty qty">
-              <button type="button" class="qty-minus" aria-label="Decrease quantity">
-                <i class="fa-solid fa-minus"></i>
-              </button>
-              <input type="text" class="qty-input" value="1" readonly />
-              <button type="button" class="qty-plus" aria-label="Increase quantity">
-                <i class="fa-solid fa-plus"></i>
-              </button>
+              <button type="button" class="pvp-minus" aria-label="Decrease quantity"><i
+                  class="fa-solid fa-minus"></i></button>
+              <input type="text" id="pvpQty" class="qty-input" value="1" readonly />
+              <button type="button" class="pvp-plus" aria-label="Increase quantity"><i
+                  class="fa-solid fa-plus"></i></button>
             </div>
-
-            <button type="button" data-id="SKU-C1" data-name="Mul Cotton Chikankari 3-Piece Unstitched Suit - White"
-              data-toast-title="Added to Cart"
-              data-toast-text="Mul Cotton Chikankari 3-Piece Unstitched Suit - White has been added to your cart."
-              data-toast-type="success" class="btn btn-outline-black pvp-cart">
-              Add to Cart
-            </button>
+            <button type="button" class="btn btn-outline-black pvp-cart" id="pvpCart">Add to Cart</button>
           </div>
 
-          <a href="cart.html" class="btn btn-primary pvp-buy">
+          <button type="button" class="btn btn-primary pvp-buy" id="pvpBuy">
             Buy Now <i class="fa-solid fa-arrow-right-long"></i>
-          </a>
+          </button>
+          <a href="#" id="pvpFull" style="display:block;text-align:center;margin-top:10px">View full details</a>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ===================== OFFER POP ===================== -->
-  <div class="model offer-pop">
-    <div class="model-body">
-      <button class="close close-btn" type="button" aria-label="Close offer">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-      </button>
+  @if ($offerModal->isVisible())
+    <!-- ===================== OFFER POP ===================== -->
+    <div class="model offer-pop">
+      <div class="model-body">
+        <button class="close close-btn" type="button" aria-label="Close offer">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
 
-      <div class="op-grid">
-        <div class="op-visual">
-          <img src="{{ asset('assets/images/new/offer.png') }}" alt="Orizaa welcome offer" loading="lazy" />
-          <span class="op-badge"><b>10%</b> Off First Order</span>
-        </div>
-
-        <div class="op-content">
-          <span class="op-eyebrow">A Little Privilege from Orizaa</span>
-          <h4 class="op-title">A Beautiful Beginning</h4>
-          <p class="op-desc">
-            Discover your first Orizaa piece with a special welcome offer on
-            hand-embroidered Chikankari unstitched suits and sets.
-          </p>
-
-          <div class="op-price">
-            <span class="op-save">Extra 10% Off</span>
-            <span class="op-min">on your first order</span>
+        <div class="op-grid">
+          <div class="op-visual">
+            <img src="{{ $offerModal->image_url ?: asset('assets/images/new/offer.png') }}" alt="{{ $offerModal->title }}"
+              loading="lazy" />
           </div>
 
-          <div class="op-coupon">
-            <span class="op-label">Use Coupon Code</span>
-            <div class="op-code-box">
-              <span class="op-code">ORIAZA10</span>
-              <button type="button" class="op-copy coupon-copy" data-code="ORIAZA10">
-                <span>Copy Code</span>
-              </button>
+          <div class="op-content">
+            @if ($offerModal->sub_title)
+              <span class="op-eyebrow">{{ $offerModal->sub_title }}</span>
+            @endif
+            <h4 class="op-title">{{ $offerModal->title }}</h4>
+            @if ($offerModal->short_content)
+              <p class="op-desc">{{ $offerModal->short_content }}</p>
+            @endif
+
+            @if ($offerModal->coupon_text || $offerModal->coupon_sub_text)
+              <div class="op-price">
+                <span class="op-save">{{ $offerModal->coupon_text }}</span>
+                <span class="op-min">{{ $offerModal->coupon_sub_text }}</span>
+              </div>
+            @endif
+
+            @if ($offerModal->coupon_code)
+              <div class="op-coupon">
+                <span class="op-label">Use Coupon Code</span>
+                <div class="op-code-box">
+                  <span class="op-code">{{ $offerModal->coupon_code }}</span>
+                  <button type="button" class="op-copy coupon-copy" data-code="{{ $offerModal->coupon_code }}">
+                    <span>Copy Code</span>
+                  </button>
+                </div>
+              </div>
+            @endif
+
+            @if (count($offerModal->terms_list))
+              <ul class="op-points">
+                @foreach ($offerModal->terms_list as $term)
+                  <li><i class="fa-solid fa-check"></i> {{ $term }}</li>
+                @endforeach
+              </ul>
+            @endif
+
+            <div class="op-btns">
+              <a href="{{ $offerModal->button_link ?: route('products') }}" class="btn btn-primary">
+                {{ $offerModal->button_text ?: 'Shop Now' }} <i class="fa-solid fa-arrow-right-long"></i>
+              </a>
+              <a href="{{ route('products') }}" class="btn btn-outline-primary">View All Offers</a>
             </div>
+
+            <p class="op-note">*Terms &amp; conditions apply.</p>
           </div>
-
-          <ul class="op-points">
-            <li>
-              <i class="fa-solid fa-check"></i> Valid on all collections
-            </li>
-            <li>
-              <i class="fa-solid fa-check"></i> Free shipping above ₹2,999
-            </li>
-            <li><i class="fa-solid fa-check"></i> Limited time offer</li>
-          </ul>
-
-          <div class="op-btns">
-            <a href="category-listing.html" class="btn btn-primary">
-              Shop Now <i class="fa-solid fa-arrow-right-long"></i>
-            </a>
-            <a href="category-listing.html" class="btn btn-outline-primary">View All Offers</a>
-          </div>
-
-          <p class="op-note">*Terms &amp; conditions apply.</p>
         </div>
       </div>
     </div>
-  </div>
+  @endif
 
   <div class="model video-pop">
     <div class="model-body">
@@ -1998,7 +1076,159 @@
   <script src="{{ asset('assets/js/function.js') }}"></script>
   <script src="{{ asset('assets/js/main.js') }}"></script>
 
+  <script>
+    window.SHOP = {
+      csrf: "{{ csrf_token() }}",
+      urls: {
+        cart: "{{ route('cart.add') }}",
+        cartPage: "{{ route('cart') }}",
+        wishlist: "{{ route('wishlist.toggle') }}",
+        quick: "{{ route('product.quick', ['product' => '__ID__']) }}"
+      }
+    };
+  </script>
+  <script src="{{ asset('assets/js/shop-actions.js') }}"></script>
+  @guest('customer')
+    <script>
+      $(function () {
+        var URL = {
+          login: "{{ route('checkout.ajax-login') }}",
+          register: "{{ route('checkout.ajax-register') }}",
+          google: "{{ route('user.google.login') }}"
+        };
+        var csrf = function () { return $('meta[name="csrf-token"]').attr("content"); };
+        var notify = function (type, title, text) {
+          if (typeof window.showToast === "function") window.showToast(title, text || "", type);
+          else window.alert((title ? title + ": " : "") + (text || ""));
+        };
+        var failMessage = function (xhr) {
+          var j = xhr.responseJSON || {};
+          if (j.errors) return j.errors[Object.keys(j.errors)[0]][0];
+          if (j.message) return j.message;
+          if (xhr.status === 419) return "Your session expired. Please refresh the page.";
+          if (xhr.status === 429) return "Too many attempts. Please try again in a minute.";
+          return "Something went wrong. Please try again.";
+        };
 
+        // forms: login / create account (bubble phase; the payment page captures first while an order is waiting)
+        $(document).on("submit", ".login-pop form.pop-form", function (e) {
+          e.preventDefault();
+          var $form = $(this);
+          if ($form.data("busy")) return;
+
+          var isReg = $form.closest(".tabs").data("tab") === "pop-register";
+          var url, data, title = isReg ? "Create account" : "Login";
+
+          if (isReg) {
+            data = {
+              name: $.trim($form.find('[name="full_name"]').val()),
+              email: $.trim($form.find('[name="email"]').val()),
+              mobile: $.trim($form.find('[name="mobile"]').val()),
+              alternate_mobile: $.trim($form.find('[name="alternate_mobile"]').val()),
+              password: $form.find('[name="password"]').val(),
+              password_confirmation: $form.find('[name="password_confirmation"]').val()
+            };
+            if (!data.name || !data.email || !data.mobile) return notify("error", title, "Please fill in your name, email and mobile number.");
+            if (data.password.length < 8) return notify("error", title, "Password must be at least 8 characters.");
+            if (data.password !== data.password_confirmation) return notify("error", title, "Password and confirm password do not match.");
+            if (!data.alternate_mobile) delete data.alternate_mobile;
+            url = URL.register;
+          } else {
+            data = { login_id: $.trim($form.find('[name="login_id"]').val()), password: $form.find('[name="password"]').val() };
+            if (!data.login_id || !data.password) return notify("error", title, "Please enter your email / mobile and password.");
+            url = URL.login;
+          }
+
+          var $btn = $form.find(".pop-submit").prop("disabled", true);
+          $form.data("busy", true);
+
+          $.ajax({ url: url, type: "POST", dataType: "json", data: data, headers: { "X-CSRF-TOKEN": csrf(), "Accept": "application/json" } })
+            .done(function (r) {
+              if (!r.success) return notify("error", title, r.message);
+              window.location.reload(); // header, cart and wishlist now come from the logged-in session
+            })
+            .fail(function (xhr) { notify("error", title, failMessage(xhr)); })
+            .always(function () { $form.data("busy", false); $btn.prop("disabled", false); });
+        });
+
+        // Continue with Google: comes back to the same page after login
+        $(document).on("click", ".login-pop .pop-google", function () {
+          window.location.href = URL.google + "?redirect=" + encodeURIComponent(window.location.href);
+        });
+
+        // /user/login and /user/register redirect back with a flash; open the popup on the right tab
+        @if (session('open_auth'))
+          $('.login-pop .tab-nav li[data-tab="pop-{{ session('open_auth') === 'register' ? 'register' : 'login' }}"]').trigger("click");
+          $('[data-model=".login-pop"]').first().trigger("click");
+        @endif
+      });
+    </script>
+  @endguest
+  <script>
+    $(function () {
+      var $input = $('.searchInput');
+      if (!$input.length) return;
+
+      var $box = $input.closest('.formField'),
+        $list = $box.find('.res-list'),
+        $title = $box.find('.res-title'),
+        $empty = $box.find('.res-empty'),
+        $all = $box.find('.res-all'),
+        endpoint = "{{ route('search.suggest') }}",
+        productsUrl = "{{ route('products') }}",
+        timer, xhr, defaultsLoaded = false;
+
+      var esc = function (s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      };
+
+      var allUrl = function (term) {
+        return term ? productsUrl + '?q=' + encodeURIComponent(term) : productsUrl;
+      };
+
+      var render = function (res) {
+        var term = res.term || '', items = res.items || [];
+        $title.text(term ? 'Results for "' + term + '"' : 'Suggestions');
+        $all.attr('href', allUrl(term));
+
+        if (!items.length) { $list.empty(); $empty.show(); return; }
+        $empty.hide();
+
+        $list.html(items.map(function (p) {
+          return '<li><a href="' + esc(p.url) + '">' +
+            '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" />' +
+            '<span class="res-text"><b>' + esc(p.name) + '</b><small>' + esc(p.sub) + '</small></span>' +
+            '<span class="res-price">' + esc(p.price) + '</span>' +
+            '</a></li>';
+        }).join(''));
+      };
+
+      var load = function (term) {
+        if (xhr) xhr.abort();
+        xhr = $.getJSON(endpoint, { q: term }).done(render);
+      };
+
+      $input.on('focus', function () {
+        if (!defaultsLoaded && !$.trim($input.val())) { defaultsLoaded = true; load(''); }
+      });
+
+      $input.on('input', function () {
+        clearTimeout(timer);
+        var term = $.trim($input.val());
+        timer = setTimeout(function () { load(term); }, 250);
+      });
+
+      $input.on('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var term = $.trim($input.val());
+          if (term) window.location.href = allUrl(term);
+        }
+      });
+    });
+  </script>
   @stack('scripts')
   @include('layouts.tracking-body-bottom')
 

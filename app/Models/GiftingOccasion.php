@@ -23,8 +23,12 @@ class GiftingOccasion extends Model
 
     protected static function booted()
     {
-        static::saved(fn() => Cache::forget('menu.occasions'));
-        static::deleted(fn() => Cache::forget('menu.occasions'));
+        static::saved(function () {
+            Cache::forget('menu.occasions');
+            Cache::forget('nav.occasions'); });
+        static::deleted(function () {
+            Cache::forget('menu.occasions');
+            Cache::forget('nav.occasions'); });
     }
 
     // 🔥 Products linked

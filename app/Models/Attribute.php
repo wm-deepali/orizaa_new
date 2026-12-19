@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class Attribute extends Model
 {
@@ -16,8 +17,8 @@ class Attribute extends Model
     ];
 
     protected $casts = [
-        'has_values'     => 'boolean',
-        'status'         => 'boolean',
+        'has_values' => 'boolean',
+        'status' => 'boolean',
         'show_in_navbar' => 'boolean', // added
     ];
 
@@ -29,5 +30,11 @@ class Attribute extends Model
     public function categoryAttributes()
     {
         return $this->hasMany(CategoryAttribute::class);
+    }
+
+    protected static function booted()
+    {
+        static::saved(fn() => Cache::forget('nav.attributes'));
+        static::deleted(fn() => Cache::forget('nav.attributes'));
     }
 }

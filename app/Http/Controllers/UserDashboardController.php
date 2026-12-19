@@ -104,7 +104,7 @@ class UserDashboardController extends Controller
         $states = State::orderBy('name')->get();
 
         // ── Wishlist tab ──────────────────────────────────────
-        $wishlist = Wishlist::with(['product.category', 'product.subcategory'])
+        $wishlist = Wishlist::with(['product.category', 'product.subcategory', 'product.images', 'product.variants'])
             ->where('customer_id', $customerId)
             ->whereHas('product')          // skip products that were deleted
             ->latest()

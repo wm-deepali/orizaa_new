@@ -77,18 +77,16 @@ Route::middleware('maintenance.mode')->group(function () {
     Route::controller(FrontController::class)->group(function () {
         Route::get('/', 'home')->name('home');
         Route::get('category/{slug}', 'category')->name('category.show');
-        Route::get('/products',  'products')->name('products');
-        Route::get('/product/{id}', 'productDetail')->name('product.detail');
+        Route::get('/products', 'products')->name('products');
+        Route::get('/product/{id}', 'productDetail')->name('product.show');
+        Route::get('/product/{product}/quick-view', 'quickView')->name('product.quick');
+        Route::get('/search/suggest', 'searchSuggest')->middleware('throttle:60,1')->name('search.suggest');
 
         Route::view('/about', 'front-pages.about')->name('about');
         Route::view('/blog', 'front-pages.blog')->name('blog');
         Route::view('/blog/{id}', 'front-pages.blog-detail')->name('blog.detail');
-        Route::view('/cart', 'front-pages.cart')->name('cart');
         Route::view('/contact', 'front-pages.contact')->name('contact');
-        Route::view('/checkout', 'front-pages.checkout')->name('checkout');
-        Route::view('/dashboard', 'front-pages.dashboard')->name('dashboard');
         Route::view('/faq', 'front-pages.faq')->name('faq');
-        Route::view('/payment', 'front-pages.payment')->name('payment');
         Route::view('/order-confirmed', 'front-pages.order-confirmed')->name('order.confirmed');
         Route::view('/privacy-policy', 'front-pages.privacy-policy')->name('privacy.policy');
     });

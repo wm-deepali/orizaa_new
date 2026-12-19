@@ -10,6 +10,9 @@ class Category extends Model
 {
     use SoftDeletes;
 
+    // Cache key for the header / hamburger "Shop by Style" menu (see AppServiceProvider)
+    public const NAV_CACHE_KEY = 'nav.style.categories';
+
     protected $fillable = [
         'tax_class_id',
         'brand_id',          // NEW: group (Grih Shree / Pihu Jewel)
@@ -71,10 +74,18 @@ class Category extends Model
             }
 
             Cache::forget(Brand::MENU_CACHE_KEY);
+            Cache::forget(static::NAV_CACHE_KEY);
         });
 
-        static::deleted(fn() => Cache::forget(Brand::MENU_CACHE_KEY));
-        static::restored(fn() => Cache::forget(Brand::MENU_CACHE_KEY));
+        static::deleted(function () {
+            Cache::forget(Brand::MENU_CACHE_KEY);
+            Cache::forget(static::NAV_CACHE_KEY);
+        });
+
+        static::restored(function () {
+            Cache::forget(Brand::MENU_CACHE_KEY);
+            Cache::forget(static::NAV_CACHE_KEY);
+        });
     }
 
     /*
@@ -181,7 +192,7 @@ class Category extends Model
     {
         return $this->image
             ? asset('storage/' . $this->image)
-            : asset('assets/images/home/cat1.png');
+            : asset('assets/images/new/cat1.png');
     }
 
     // Needs ->withCount(['products', 'subCategoryProducts'])

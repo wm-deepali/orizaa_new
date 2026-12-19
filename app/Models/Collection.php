@@ -25,8 +25,12 @@ class Collection extends Model
 
     protected static function booted()
     {
-        static::saved(fn() => Cache::forget('menu.collections'));
-        static::deleted(fn() => Cache::forget('menu.collections'));
+        static::saved(function () {
+            Cache::forget('menu.collections');
+            Cache::forget('nav.collections'); });
+        static::deleted(function () {
+            Cache::forget('menu.collections');
+            Cache::forget('nav.collections'); });
     }
 
     public function products()

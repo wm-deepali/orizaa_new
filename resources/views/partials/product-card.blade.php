@@ -1,5 +1,5 @@
 {{-- Expects $c = Product::toCard() array --}}
-<div class="prod_cart">
+<div class="prod_cart" data-card="{{ $c['id'] }}">
     <div class="prod-img">
         <a href="{{ $c['url'] }}" class="prod-link">
             <img src="{{ $c['img_url'] }}" alt="{{ $c['name'] }}" loading="lazy" />
@@ -13,11 +13,12 @@
         @endif
 
         <div class="prod-actions">
-            <button type="button" class="act-btn wish-btn" data-product="{{ $c['id'] }}" aria-label="Wishlist">
-                <i class="fa-regular fa-heart"></i>
+            <button type="button" class="act-btn wish-btn js-card-wish {{ !empty($c['in_wishlist']) ? 'active' : '' }}"
+                data-product="{{ $c['id'] }}" aria-label="Wishlist">
+                <i class="{{ !empty($c['in_wishlist']) ? 'fa-solid' : 'fa-regular' }} fa-heart"></i>
             </button>
-            <button type="button" class="act-btn quick-btn" data-product="{{ $c['id'] }}" aria-label="Quick view"
-                data-model=".product-view-pop">
+            <button type="button" class="act-btn quick-btn js-quick" data-product="{{ $c['id'] }}"
+                data-model=".product-view-pop" aria-label="Quick view">
                 <i class="fa-regular fa-eye"></i>
             </button>
         </div>
@@ -31,9 +32,7 @@
             @endif
         </div>
 
-        <h5 class="prod-name">
-            <a href="{{ $c['url'] }}">{{ $c['name'] }}</a>
-        </h5>
+        <h5 class="prod-name"><a href="{{ $c['url'] }}">{{ $c['name'] }}</a></h5>
 
         <div class="prod-price">
             <span class="price-now">{{ $c['price'] }}</span>
@@ -51,14 +50,15 @@
             @if (!$c['in_stock'])
                 <button type="button" class="btn btn-outline-black prod-cta" disabled>Out of Stock</button>
             @elseif ($c['has_options'])
-                <a href="{{ $c['url'] }}" class="btn btn-outline-black prod-cta">Select Options</a>
+                {{-- needs a colour/size choice, so open quick view --}}
+                <button type="button" class="btn btn-outline-black prod-cta js-quick" data-product="{{ $c['id'] }}"
+                    data-model=".product-view-pop">Select Options</button>
                 <a href="{{ $c['url'] }}" class="btn btn-primary prod-cta">Buy Now</a>
             @else
-                <button type="button" data-id="{{ $c['id'] }}" data-name="{{ $c['name'] }}"
-                    data-qty="{{ $c['min_qty'] }}" data-toast-title="Added to Cart"
-                    data-toast-text="{{ $c['name'] }} has been added to your cart." data-toast-type="success"
-                    class="btn btn-outline-black prod-cta">Add to Cart</button>
-                <a href="{{ $c['url'] }}" class="btn btn-primary prod-cta">Buy Now</a>
+                <button type="button" class="btn btn-outline-black prod-cta js-card-cart" data-id="{{ $c['id'] }}"
+                    data-name="{{ $c['name'] }}" data-qty="{{ $c['min_qty'] }}">Add to Cart</button>
+                <button type="button" class="btn btn-primary prod-cta js-card-buy" data-id="{{ $c['id'] }}"
+                    data-name="{{ $c['name'] }}" data-qty="{{ $c['min_qty'] }}">Buy Now</button>
             @endif
         </div>
     </div>

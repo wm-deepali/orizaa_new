@@ -90,7 +90,7 @@ class Setting extends Model
 
     public function getSiteNameTextAttribute(): string
     {
-        return $this->site_name ?: 'Grih Shree & Pihu Jewel';
+        return $this->site_name ?: 'Orizaa in Style';
     }
 
     // wa.me link from the saved number (a 10 digit Indian number gets 91 in front)

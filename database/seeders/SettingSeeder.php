@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Announcement;
+use App\Models\OfferModal;
 use App\Models\Setting;
 use Illuminate\Database\Seeder;
 
@@ -9,57 +11,80 @@ class SettingSeeder extends Seeder
 {
     public function run(): void
     {
-        // Single settings row. Re-running the seeder updates it instead of adding a second row.
+        $this->seedSettings();
+        $this->seedAnnouncements();
+        $this->seedOfferModal();
+    }
+
+    private function seedSettings(): void
+    {
+        // One settings row only: updates it if it already exists, creates it otherwise
         $setting = Setting::first() ?? new Setting();
 
         $setting->fill([
-            // Branding (logo fields left null so the fallbacks in Setting::fileUrl() are used)
-            'site_name'            => 'Grih Shree & Pihu Jewel',
-            'tagline'              => 'A Beautiful World of Home & Jewellery',
-            'header_logo'          => null,
-            'footer_logo'          => null,
-            'favicon'              => null,
-            'admin_login_logo'     => null,
-            'admin_dashboard_logo' => null,
+            'site_name'          => 'Orizaa in Style',
+            'tagline'            => 'Handcrafted Lucknowi Chikankari',
 
-            // Contact
-            'admin_email'          => 'admin@example.com',
-            'support_email'        => 'support@example.com',
-            'phone'                => '+91 98765 43210',
-            'whatsapp'             => '9876543210',
-            'business_address'     => 'Your business address here',
-            'business_hours'       => 'Mon - Sat, 10:00 AM - 7:00 PM',
-            'google_map_url'       => null,
+            // logos / favicon: leave empty to use the default images in the layout
+            // 'header_logo'     => null,
+            // 'footer_logo'     => null,
+            // 'favicon'         => null,
 
-            // Footer
-            'footer_description'   => 'Grih Shree & Pihu Jewel brings together thoughtfully curated home essentials, handcrafted treasures and beautiful jewellery. Discover two distinctive collections, all in one place.',
-            'footer_copyright'     => 'Copyright © {year} Grih Shree & Pihu Jewel. All Rights Reserved.',
+            'whatsapp'           => '919911645425',
 
-            // Social (null = hidden on the site)
-            'facebook'             => null,
-            'instagram'            => 'https://www.instagram.com/grihshreestudio/',
-            'twitter'              => null,
-            'linkedin'             => null,
-            'youtube'              => null,
-            'pinterest'            => null,
+            'footer_description' => 'Orizaa in Style brings you hand-embroidered Lucknowi Chikankari unstitched suits and premium collections, inspired by the timeless art of Lucknow and ready to be tailored your way.',
+            'footer_copyright'   => '© ' . date('Y') . ' Orizaa in Style',
 
-            // Store
-            'currency'             => 'INR',
-            'currency_symbol'      => '₹',
-            'timezone'             => 'Asia/Kolkata',
+            'instagram'          => 'https://www.instagram.com/orizaa.style/',
+            'facebook'           => 'https://www.facebook.com/orizaastyle/',
+            'youtube'            => 'https://www.youtube.com/@OrizaaStyle',
 
-            // System
-            'maintenance_mode'      => false,
-            'admin_session_timeout' => 120, // minutes
+            'currency'           => 'INR',
+            'currency_symbol'    => '₹',
+            'timezone'           => 'Asia/Kolkata',
 
-            // Features
-            'product_reviews'      => true,
-            'wishlist'             => true,
-            'stock_alerts'         => true,
-            'cod_enabled'          => true,
-        ]);
+            'maintenance_mode'   => false,
+            'product_reviews'    => true,
+            'wishlist'           => true,
+            'stock_alerts'       => true,
+            'cod_enabled'        => true,
+        ])->save(); // saved() event clears the 'site.settings' cache
+    }
 
-        // save() fires the model event that clears the 'site.settings' cache
-        $setting->save();
+    private function seedAnnouncements(): void
+    {
+        $titles = [
+            'Clearance Sale - Flat 70% Off on selected collection',
+            'A Touch of Lucknowi Elegance — Handcrafted Chikankari',
+        ];
+
+        // skips titles that already exist, so re-running is safe
+        foreach ($titles as $title) {
+            Announcement::firstOrCreate(['title' => $title], ['link' => null, 'status' => 1]);
+        }
+    }
+
+    private function seedOfferModal(): void
+    {
+        // Single-row table: update the existing row or create it
+        $modal = OfferModal::first() ?? new OfferModal();
+
+        $modal->fill([
+            'sub_title'       => 'A Little Privilege from Orizaa',
+            'title'           => 'A Beautiful Beginning',
+            'short_content'   => 'Discover your first Orizaa piece with a special welcome offer on hand-embroidered Chikankari unstitched suits and sets.',
+            'coupon_text'     => 'Extra 10% Off',
+            'coupon_sub_text' => 'on your first order',
+            'coupon_code'     => 'ORIAZA10',
+            'terms'           => [
+                'Valid on all collections',
+                'Free shipping above ₹2,999',
+                'Limited time offer',
+            ],
+            // 'image'        => null, // empty = layout falls back to assets/images/new/offer.png
+            'button_text'     => 'Shop Now',
+            'button_link'     => '/products',
+            'is_active'       => true,
+        ])->save();
     }
 }

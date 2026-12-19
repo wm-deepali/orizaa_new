@@ -2,15 +2,52 @@
 @section('title', 'Dashboard | Orizaa in Style')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/sass/dashboard/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ asset('assets/sass/dashboard/dashboard.css') }}">
+  <style>
+    /* select fields inside .form-group (floating label sits above, always) */
+    .dash-secA .form-group select { width: 100%; height: 100%; min-height: 52px; padding: 18px 14px 6px; border: 1px solid #ddd; border-radius: 6px; background: #fff; font: inherit; }
+    .dash-secA .form-group.has-select label { top: 6px; transform: none; font-size: 11px; pointer-events: none; }
+    .dash-secA .form-group .error:not(:empty) { display: block; color: #c62828; font-size: 12px; margin-top: 4px; }
+    .dash-secA .track-error { color: #c62828; margin-top: 12px; }
+    .dash-secA .addr-empty { padding: 20px 0; color: #777; }
+  </style>
 @endpush
+
+@php
+  $avatarUrl = $customer->avatar
+    ? (str_starts_with($customer->avatar, 'http') ? $customer->avatar : asset('storage/' . $customer->avatar))
+    : null;
+  $initial = Str::upper(Str::substr($customer->name ?: 'U', 0, 1));
+  $firstName = Str::of($customer->name)->trim()->before(' ');
+  $placeholder = asset('assets/images/logo2.png');
+  $activeStatuses = ['new', 'pending', 'processing', 'shipped', 'ndr'];
+
+  $payLabel = fn($o) => $o->payment_method === 'cod'
+    ? 'Cash on Delivery'
+    : ($o->payment_status === 'paid' ? 'Paid Online' : 'Payment Pending');
+
+  $itemName = fn($i) => $i->product_name ?: ($i->product->name ?? 'Product');
+  $itemImg = fn($i) => $i->display_image ?: $placeholder;
+  $itemMeta = fn($i) => collect($i->selected_attributes ?? [])->pluck('value')->filter()->push('Qty ' . $i->quantity)->implode(' · ');
+  $trackUrl = fn($o) => route('user.dashboard.index', ['track' => $o->order_number]) . '#tab-2';
+
+  // Track Order steps: [label, icon, statuses that mark the step]
+  $stepDefs = [
+    ['Order Placed', 'fa-receipt', ['new', 'pending']],
+    ['Processing', 'fa-box', ['processing']],
+    ['Shipped', 'fa-truck-fast', ['shipped']],
+    ['Delivered', 'fa-house', ['delivered']],
+  ];
+  $stepRank = ['new' => 0, 'pending' => 0, 'processing' => 1, 'shipped' => 2, 'ndr' => 2, 'delivered' => 3];
+  $typeLabels = ['home' => 'Home', 'office' => 'Work', 'other' => 'Other'];
+@endphp
 
 @section('content')
 
   <section class="dash-secA">
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="index.html">Home</a>
+        <a href="{{ route('home') }}">Home</a>
         <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
         <span class="current">My Account</span>
       </nav>
@@ -18,11 +55,14 @@
       <div class="dash-layout">
         <!-- ===== User card ===== -->
         <div class="user-card">
-          <!-- if there is image: <span class="avatar"><img src="user.jpg" alt="Ananya Kapoor" /></span> -->
-          <span class="avatar">A</span>
+          @if ($avatarUrl)
+            <span class="avatar"><img src="{{ $avatarUrl }}" alt="{{ $customer->name }}" /></span>
+          @else
+            <span class="avatar">{{ $initial }}</span>
+          @endif
           <div class="meta">
-            <h4>Ananya Kapoor</h4>
-            <p>ananya@example.com</p>
+            <h4>{{ $customer->name }}</h4>
+            <p>{{ $customer->email }}</p>
           </div>
         </div>
 
@@ -39,12 +79,14 @@
           <li data-tab="3">
             <i class="fa-solid fa-box-open" aria-hidden="true"></i>
             My Orders
-            <span class="count">3</span>
+            @if ($orders->total() > 0)
+              <span class="count">{{ $orders->total() }}</span>
+            @endif
           </li>
           <li data-tab="4">
             <i class="fa-regular fa-heart" aria-hidden="true"></i>
             My Wishlist
-            <span class="count">3</span>
+            <span class="count">{{ $wishlist->count() }}</span>
           </li>
           <li data-tab="5">
             <i class="fa-regular fa-user" aria-hidden="true"></i>
@@ -54,162 +96,93 @@
 
         <!-- ===== Tab content ===== -->
         <div class="tab-nav-content">
+
           <!-- ========== TAB 1: DASHBOARD ========== -->
           <div class="tabs active" data-tab="1">
             <div class="welcome">
               <div class="welcome-text">
-                <small class="welcome-tag"
-                  >Orizaa Member since Jan 2026</small
-                >
-                <h2>Welcome back, Ananya!</h2>
+                <small class="welcome-tag">Orizaa Member since {{ $customer->created_at->format('M Y') }}</small>
+                <h2>Welcome back, {{ $firstName }}!</h2>
                 <p>
                   Track your orders, keep your favourite Chikankari styles
                   close and update your details in one place.
                 </p>
               </div>
-              <a href="all-product-listing.html" class="btn btn-primary">
+              <a href="{{ route('products') }}" class="btn btn-primary">
                 Continue Shopping
-                <i
-                  class="fa-solid fa-arrow-right-long"
-                  aria-hidden="true"
-                ></i>
+                <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
               </a>
             </div>
 
             <div class="stat-grid">
               <div class="stat-card">
-                <span class="stat-icon"
-                  ><i class="fa-solid fa-box-open" aria-hidden="true"></i
-                ></span>
-                <div><strong>12</strong><span>Total Orders</span></div>
+                <span class="stat-icon"><i class="fa-solid fa-box-open" aria-hidden="true"></i></span>
+                <div><strong>{{ $stats['total'] }}</strong><span>Total Orders</span></div>
               </div>
               <div class="stat-card">
-                <span class="stat-icon"
-                  ><i class="fa-solid fa-truck-fast" aria-hidden="true"></i
-                ></span>
-                <div><strong>1</strong><span>On the Way</span></div>
+                <span class="stat-icon"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i></span>
+                <div><strong>{{ $stats['active'] }}</strong><span>In Progress</span></div>
               </div>
               <div class="stat-card">
-                <span class="stat-icon"
-                  ><i
-                    class="fa-solid fa-circle-check"
-                    aria-hidden="true"
-                  ></i
-                ></span>
-                <div><strong>10</strong><span>Delivered</span></div>
+                <span class="stat-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
+                <div><strong>{{ $stats['delivered'] }}</strong><span>Delivered</span></div>
               </div>
               <div class="stat-card">
-                <span class="stat-icon"
-                  ><i class="fa-solid fa-rotate-left" aria-hidden="true"></i
-                ></span>
-                <div>
-                  <strong>1</strong><span>Cancelled / Returned</span>
-                </div>
+                <span class="stat-icon"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></span>
+                <div><strong>{{ $stats['closed'] }}</strong><span>Cancelled / Returned</span></div>
               </div>
             </div>
 
             <div class="dash-panel">
               <div class="panel-head">
                 <h3>
-                  <i
-                    class="fa-solid fa-clock-rotate-left"
-                    aria-hidden="true"
-                  ></i>
+                  <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
                   Recent Orders
                 </h3>
-                <a
-                  href="javascript:void(0);"
-                  class="panel-link go-tab"
-                  data-go="3"
-                >
-                  View all orders
-                  <i
-                    class="fa-solid fa-arrow-right-long"
-                    aria-hidden="true"
-                  ></i>
-                </a>
+                @if ($recentOrders->isNotEmpty())
+                  <a href="javascript:void(0);" class="panel-link go-tab" data-go="3">
+                    View all orders
+                    <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
+                  </a>
+                @endif
               </div>
 
-              <div class="recent-list">
-                <div class="recent-item">
-                  <span class="thumb"
-                    ><img
-                      src="{{ asset('assets/images/new/best-img1_22_11zon.png') }}"
-                      alt=""
-                      loading="lazy"
-                  /></span>
-                  <div class="info">
-                    <h4>
-                      Mul Cotton Chikankari 3-Piece Unstitched Suit - White
-                      + 2 more items
-                    </h4>
-                    <p>Order #ORZ-20482 · 28 Oct 2026</p>
-                  </div>
-                  <strong class="amount">₹19,347</strong>
-                  <span class="status shipped">Out for Delivery</span>
-                  <a
-                    href="javascript:void(0);"
-                    class="btn btn-outline-primary btn-sm go-tab"
-                    data-go="2"
-                    >Track</a
-                  >
+              @if ($recentOrders->isEmpty())
+                <div class="empty-state">
+                  <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+                  <h4>No orders yet</h4>
+                  <p>When you place an order it will show up here.</p>
+                  <a href="{{ route('products') }}" class="btn btn-primary">Start Shopping</a>
                 </div>
-
-                <div class="recent-item">
-                  <span class="thumb"
-                    ><img
-                      src="{{ asset('assets/images/new/best-img3_18_11zon.png') }}"
-                      alt=""
-                      loading="lazy"
-                  /></span>
-                  <div class="info">
-                    <h4>
-                      Designer Chikankari 3-Piece Unstitched Suit - Black
-                    </h4>
-                    <p>Order #ORZ-20431 · 14 Oct 2026</p>
-                  </div>
-                  <strong class="amount">₹11,499</strong>
-                  <span class="status delivered">Delivered</span>
-                  <a
-                    href="javascript:void(0);"
-                    class="btn btn-outline-primary btn-sm go-tab"
-                    data-go="3"
-                    >View</a
-                  >
+              @else
+                <div class="recent-list">
+                  @foreach ($recentOrders as $o)
+                    @php
+                      $first = $o->items->first();
+                      $more = $o->items->count() - 1;
+                      [$sLabel, $sClass] = $statusMeta[$o->status] ?? [Str::headline($o->status), 'processing'];
+                    @endphp
+                    <div class="recent-item">
+                      <span class="thumb">
+                        <img src="{{ $first ? $itemImg($first) : $placeholder }}" alt="" loading="lazy" />
+                      </span>
+                      <div class="info">
+                        <h4>
+                          {{ $first ? $itemName($first) : 'Order' }}{{ $more > 0 ? ' + ' . $more . ' more ' . Str::plural('item', $more) : '' }}
+                        </h4>
+                        <p>Order #{{ $o->order_number }} · {{ $o->created_at->format('d M Y') }}</p>
+                      </div>
+                      <strong class="amount">₹{{ number_format($o->grand_total) }}</strong>
+                      <span class="status {{ $sClass }}">{{ $sLabel }}</span>
+                      @if (in_array($o->status, $activeStatuses))
+                        <a href="{{ $trackUrl($o) }}" class="btn btn-outline-primary btn-sm">Track</a>
+                      @else
+                        <a href="javascript:void(0);" class="btn btn-outline-primary btn-sm go-tab" data-go="3">View</a>
+                      @endif
+                    </div>
+                  @endforeach
                 </div>
-
-                <div class="recent-item">
-                  <span class="thumb"
-                    ><img
-                      src="{{ asset('assets/images/new/new4_4_11zon.png') }}"
-                      alt=""
-                      loading="lazy"
-                  /></span>
-                  <div class="info">
-                    <h4>
-                      Mirror Work Chikankari Party Wear Unstitched Suit -
-                      Midnight Blue
-                    </h4>
-                    <p>Order #ORZ-20377 · 03 Oct 2026</p>
-                  </div>
-                  <strong class="amount">₹9,799</strong>
-                  <span class="status cancelled">Cancelled</span>
-                  <a
-                    href="javascript:void(0);"
-                    class="btn btn-outline-primary btn-sm go-tab"
-                    data-go="3"
-                    >View</a
-                  >
-                </div>
-              </div>
-
-              <!-- EMPTY STATE (backend: orders na ho to ye dikhao)
-          <div class="empty-state">
-            <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
-            <h4>No orders yet</h4>
-            <p>When you place an order it will show up here.</p>
-            <a href="all-product-listing.html" class="btn btn-primary">Start Shopping</a>
-          </div> -->
+              @endif
             </div>
           </div>
 
@@ -218,197 +191,137 @@
             <div class="dash-panel">
               <div class="panel-head">
                 <h3>
-                  <i
-                    class="fa-solid fa-magnifying-glass-location"
-                    aria-hidden="true"
-                  ></i>
+                  <i class="fa-solid fa-magnifying-glass-location" aria-hidden="true"></i>
                   Track Your Order
                 </h3>
               </div>
 
-              <form
-                class="form track-form"
-                action="/track-order"
-                method="get"
-              >
+              <form class="form track-form" action="{{ route('user.dashboard.index') }}" method="get">
                 <div class="form-group">
-                  <input
-                    type="text"
-                    id="tr-id"
-                    name="order_id"
-                    placeholder=" "
-                    required
-                  />
-                  <label for="tr-id">Order ID (e.g. ORZ-20482)</label>
+                  <input type="text" id="tr-id" name="track" value="{{ request('track') }}" placeholder=" " required />
+                  <label for="tr-id">Order ID</label>
                   <span class="error"></span>
                 </div>
                 <div class="form-group">
-                  <input
-                    type="tel"
-                    id="tr-phone"
-                    name="phone"
-                    placeholder=" "
-                    required
-                  />
-                  <label for="tr-phone">Mobile number</label>
+                  <input type="tel" id="tr-phone" name="phone" value="{{ request('phone') }}" placeholder=" " />
+                  <label for="tr-phone">Mobile number (optional)</label>
                   <span class="error"></span>
                 </div>
                 <button type="submit" class="btn btn-primary">
                   Track Order
                 </button>
               </form>
+
+              @if ($trackError)
+                <p class="track-error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ $trackError }}</p>
+              @endif
             </div>
 
-            <div class="dash-panel shipment">
-              <div class="ship-top">
-                <div>
-                  <h4>Order #ORZ-20482</h4>
-                  <p>Placed on 28 Oct 2026 · 3 items · ₹19,347</p>
+            @if ($trackOrder)
+              @php
+                $t = $trackOrder;
+                $tHist = $t->statusHistory->sortBy('created_at')->values();
+                $tBad = in_array($t->status, ['cancelled', 'rto']);
+                $tFinal = $tBad || $t->status === 'delivered';
+                $tRank = $tBad
+                  ? max(array_merge([0], $tHist->map(fn($h) => $stepRank[$h->status] ?? 0)->all()))
+                  : ($stepRank[$t->status] ?? 0);
+                [$tLabel, $tClass] = $statusMeta[$t->status] ?? [Str::headline($t->status), 'processing'];
+                $tAwb = $t->awb_number ?? $t->tracking_number ?? null;
+                $tQty = $t->items->sum('quantity');
+              @endphp
+              <div class="dash-panel shipment">
+                <div class="ship-top">
+                  <div>
+                    <h4>Order #{{ $t->order_number }}</h4>
+                    <p>Placed on {{ $t->created_at->format('d M Y') }} · {{ $tQty }} {{ Str::plural('item', $tQty) }} · ₹{{ number_format($t->grand_total) }}</p>
+                  </div>
+                  <span class="status {{ $tClass }}">{{ $tLabel }}</span>
                 </div>
-                <span class="status shipped">Out for Delivery</span>
-              </div>
 
-              <div class="ship-meta">
-                <div>
-                  <small>Expected Delivery</small
-                  ><strong>Today, by 8:00 PM</strong>
+                <div class="ship-meta">
+                  <div>
+                    <small>Courier Partner</small><strong>{{ $t->courier->name ?? 'Not assigned yet' }}</strong>
+                  </div>
+                  <div>
+                    <small>Tracking ID (AWB)</small><strong>{{ $tAwb ?: '—' }}</strong>
+                  </div>
+                  <div>
+                    <small>Payment</small><strong>{{ $payLabel($t) }}</strong>
+                  </div>
+                  <div>
+                    <small>Delivering to</small><strong>{{ $t->city?->name }}{{ $t->city && $t->state ? ', ' : '' }}{{ $t->state?->name }}</strong>
+                  </div>
                 </div>
-                <div>
-                  <small>Courier Partner</small
-                  ><strong>Delhivery Express</strong>
-                </div>
-                <div>
-                  <small>Tracking ID (AWB)</small
-                  ><strong>DLV784522109</strong>
-                </div>
-                <div>
-                  <small>Payment</small><strong>Paid Online (UPI)</strong>
-                </div>
-              </div>
 
-              <ul class="track-steps">
-                <li class="done">
-                  <span class="dot"
-                    ><i class="fa-solid fa-receipt" aria-hidden="true"></i
-                  ></span>
-                  <h5>Order Placed</h5>
-                  <span class="time">28 Oct, 10:42 AM</span>
-                </li>
-                <li class="done">
-                  <span class="dot"
-                    ><i
-                      class="fa-solid fa-circle-check"
-                      aria-hidden="true"
-                    ></i
-                  ></span>
-                  <h5>Confirmed</h5>
-                  <span class="time">28 Oct, 11:05 AM</span>
-                </li>
-                <li class="done">
-                  <span class="dot"
-                    ><i class="fa-solid fa-box" aria-hidden="true"></i
-                  ></span>
-                  <h5>Packed</h5>
-                  <span class="time">28 Oct, 05:30 PM</span>
-                </li>
-                <li class="done">
-                  <span class="dot"
-                    ><i
-                      class="fa-solid fa-truck-fast"
-                      aria-hidden="true"
-                    ></i
-                  ></span>
-                  <h5>Dispatched</h5>
-                  <span class="time">30 Oct, 09:15 AM</span>
-                </li>
-                <li class="current">
-                  <span class="dot"
-                    ><i
-                      class="fa-solid fa-motorcycle"
-                      aria-hidden="true"
-                    ></i
-                  ></span>
-                  <h5>Out for Delivery</h5>
-                  <span class="time">03 Nov, 08:40 AM</span>
-                </li>
-                <li>
-                  <span class="dot"
-                    ><i class="fa-solid fa-house" aria-hidden="true"></i
-                  ></span>
-                  <h5>Delivered</h5>
-                  <span class="time">Expected today</span>
-                </li>
-              </ul>
-
-              <div class="ship-log">
-                <h5 class="od-title">Delivery Updates</h5>
-                <ul class="timeline">
-                  <li class="current">
-                    <span class="dot"></span>
-                    <h5>Out for delivery</h5>
-                    <p>
-                      Delivery partner is on the way to your address. Please
-                      keep your phone reachable.
-                    </p>
-                    <span class="time"
-                      >03 Nov 2026, 08:40 AM · Gurugram Hub</span
-                    >
-                  </li>
-                  <li class="done">
-                    <span class="dot"
-                      ><i class="fa-solid fa-check" aria-hidden="true"></i
-                    ></span>
-                    <h5>Arrived at local delivery hub</h5>
-                    <p>
-                      Your parcel reached the delivery hub nearest to you.
-                    </p>
-                    <span class="time"
-                      >03 Nov 2026, 05:10 AM · Gurugram Hub</span
-                    >
-                  </li>
-                  <li class="done">
-                    <span class="dot"
-                      ><i class="fa-solid fa-check" aria-hidden="true"></i
-                    ></span>
-                    <h5>Shipment in transit</h5>
-                    <p>Your parcel left the Delhi sorting centre.</p>
-                    <span class="time"
-                      >02 Nov 2026, 07:25 PM · Delhi Sorting Centre</span
-                    >
-                  </li>
-                  <li class="done">
-                    <span class="dot"
-                      ><i class="fa-solid fa-check" aria-hidden="true"></i
-                    ></span>
-                    <h5>Dispatched from Lucknow</h5>
-                    <p>Handed over to Delhivery Express.</p>
-                    <span class="time"
-                      >30 Oct 2026, 09:15 AM · Hazratganj Store,
-                      Lucknow</span
-                    >
-                  </li>
-                  <li class="done">
-                    <span class="dot"
-                      ><i class="fa-solid fa-check" aria-hidden="true"></i
-                    ></span>
-                    <h5>Steamed, checked &amp; packed</h5>
-                    <p>
-                      Embroidery checked by hand, steamed and packed in
-                      protective covers.
-                    </p>
-                    <span class="time">28 Oct 2026, 05:30 PM</span>
-                  </li>
-                  <li class="done">
-                    <span class="dot"
-                      ><i class="fa-solid fa-check" aria-hidden="true"></i
-                    ></span>
-                    <h5>Order placed &amp; confirmed</h5>
-                    <p>We have received your order.</p>
-                    <span class="time">28 Oct 2026, 10:42 AM</span>
-                  </li>
+                <ul class="track-steps">
+                  @foreach ($stepDefs as $i => [$stLabel, $stIcon, $stStatuses])
+                    @php
+                      $stState = $tBad
+                        ? ($i <= $tRank ? 'done' : '')
+                        : (($i < $tRank || $t->status === 'delivered') ? 'done' : ($i === $tRank ? 'current' : ''));
+                      $stTime = $tHist->first(fn($h) => in_array($h->status, $stStatuses))?->created_at
+                        ?? ($i === 0 ? $t->created_at : null);
+                    @endphp
+                    <li class="{{ $stState }}">
+                      <span class="dot"><i class="fa-solid {{ $stIcon }}" aria-hidden="true"></i></span>
+                      <h5>{{ $stLabel }}</h5>
+                      @if ($stTime && $stState)
+                        <span class="time">{{ $stTime->format('d M, h:i A') }}</span>
+                      @endif
+                    </li>
+                  @endforeach
+                  @if ($tBad)
+                    <li class="cancel">
+                      <span class="dot"><i class="fa-solid fa-xmark" aria-hidden="true"></i></span>
+                      <h5>{{ $tLabel }}</h5>
+                      @if ($tHist->last())
+                        <span class="time">{{ $tHist->last()->created_at->format('d M, h:i A') }}</span>
+                      @endif
+                    </li>
+                  @endif
                 </ul>
+
+                @if ($tHist->isNotEmpty())
+                  <div class="ship-log">
+                    <h5 class="od-title">Delivery Updates</h5>
+                    <ul class="timeline">
+                      @foreach ($tHist->reverse()->values() as $h)
+                        @php
+                          $hMeta = $statusMeta[$h->status] ?? [Str::headline($h->status), 'processing'];
+                          $isBad = in_array($h->status, ['cancelled', 'ndr', 'rto']);
+                          $isCurrent = $loop->first && !$tFinal && !$isBad;
+                          $liClass = $isBad ? 'cancel' : ($isCurrent ? 'current' : 'done');
+                        @endphp
+                        <li class="{{ $liClass }}">
+                          <span class="dot">
+                            @if ($isBad)
+                              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            @elseif (!$isCurrent)
+                              <i class="fa-solid fa-check" aria-hidden="true"></i>
+                            @endif
+                          </span>
+                          <h5>{{ $hMeta[0] }}</h5>
+                          @if ($h->remarks)
+                            <p>{{ $h->remarks }}</p>
+                          @endif
+                          <span class="time">{{ $h->created_at->format('d M Y, h:i A') }}</span>
+                        </li>
+                      @endforeach
+                    </ul>
+                  </div>
+                @endif
               </div>
-            </div>
+            @elseif (!$trackError)
+              <div class="dash-panel">
+                <div class="empty-state">
+                  <i class="fa-solid fa-truck-fast" aria-hidden="true"></i>
+                  <h4>No orders to track yet</h4>
+                  <p>Once you place an order, you can follow it here.</p>
+                  <a href="{{ route('products') }}" class="btn btn-primary">Start Shopping</a>
+                </div>
+              </div>
+            @endif
           </div>
 
           <!-- ========== TAB 3: MY ORDERS ========== -->
@@ -421,543 +334,195 @@
                 </h3>
               </div>
 
-              <form
-                class="form orders-bar"
-                action="/my-orders"
-                method="get"
-              >
-                <div class="form-group has-icon search-icon">
-                  <input
-                    type="text"
-                    id="od-search"
-                    name="q"
-                    placeholder=" "
-                  />
-                  <label for="od-search"
-                    >Search by order ID or product</label
-                  >
+              @if ($orders->isEmpty())
+                <div class="empty-state">
+                  <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+                  <h4>No orders yet</h4>
+                  <p>When you place an order it will show up here.</p>
+                  <a href="{{ route('products') }}" class="btn btn-primary">Start Shopping</a>
                 </div>
-              </form>
+              @else
+                <form class="form orders-bar" action="#" method="get">
+                  <div class="form-group has-icon search-icon">
+                    <input type="text" id="od-search" name="q" placeholder=" " />
+                    <label for="od-search">Search by order ID or product</label>
+                  </div>
+                </form>
 
-              <!-- ORDER 1: ACTIVE -->
-              <div class="order-card">
-                <div class="order-head">
-                  <div class="oh-id">
-                    <strong>#ORZ-20482</strong
-                    ><span>Placed on 28 Oct 2026</span>
-                  </div>
-                  <div class="oh-total">
-                    <small>Total</small><b>₹19,347</b>
-                  </div>
-                  <div class="oh-status">
-                    <span class="status shipped">Out for Delivery</span>
-                  </div>
-                  <button
-                    type="button"
-                    class="order-toggle"
-                    aria-label="Show order details"
-                  >
-                    <i
-                      class="fa-solid fa-chevron-down"
-                      aria-hidden="true"
-                    ></i>
-                  </button>
-                </div>
-
-                <div class="order-detail">
-                  <div class="od-grid">
-                    <div>
-                      <h5 class="od-title">Items in this order</h5>
-                      <div class="od-items">
-                        <div class="od-item">
-                          <span class="thumb"
-                            ><img
-                              src="{{ asset('assets/images/new/best-img1_22_11zon.png') }}"
-                              alt=""
-                              loading="lazy"
-                          /></span>
-                          <div class="od-name">
-                            <h4>
-                              Mul Cotton Chikankari 3-Piece Unstitched Suit
-                              - White
-                            </h4>
-                            <p>White · 3-Piece · Qty 1</p>
-                          </div>
-                          <strong>₹6,499</strong>
-                        </div>
-                        <div class="od-item">
-                          <span class="thumb"
-                            ><img
-                              src="{{ asset('assets/images/new/best-img2_20_11zon.png') }}"
-                              alt=""
-                              loading="lazy"
-                          /></span>
-                          <div class="od-name">
-                            <h4>
-                              Georgette Mukaish Chikankari Unstitched Suit -
-                              Pink
-                            </h4>
-                            <p>Pink · Unstitched · Qty 1</p>
-                          </div>
-                          <strong>₹8,999</strong>
-                        </div>
-                        <div class="od-item">
-                          <span class="thumb"
-                            ><img
-                              src="{{ asset('assets/images/new/best-img4_16_11zon.png') }}"
-                              alt=""
-                              loading="lazy"
-                          /></span>
-                          <div class="od-name">
-                            <h4>
-                              Kota Cotton Jaali Chikankari Unstitched Suit -
-                              Green
-                            </h4>
-                            <p>Green · Unstitched · Qty 1</p>
-                          </div>
-                          <strong>₹5,999</strong>
-                        </div>
+                @foreach ($orders as $o)
+                  @php
+                    [$sLabel, $sClass] = $statusMeta[$o->status] ?? [Str::headline($o->status), 'processing'];
+                    $isActive = in_array($o->status, $activeStatuses);
+                    $isFinal = in_array($o->status, ['delivered', 'cancelled', 'rto']);
+                    $history = $o->statusHistory->sortBy('created_at')->values();
+                    $gstIncl = $o->tax_inclusive;
+                    $totalLabel = $o->status === 'cancelled' ? 'Order total' : (($o->payment_method === 'cod' || $o->payment_status !== 'paid') ? 'Total payable' : 'Total paid');
+                    $awb = $o->awb_number ?? $o->tracking_number ?? null;
+                  @endphp
+                  <div class="order-card">
+                    <div class="order-head">
+                      <div class="oh-id">
+                        <strong>#{{ $o->order_number }}</strong>
+                        <span>Placed on {{ $o->created_at->format('d M Y') }}</span>
                       </div>
-
-                      <h5 class="od-title">Price details</h5>
-                      <div class="od-summary">
-                        <p><span>Subtotal</span><span>₹21,497</span></p>
-                        <p>
-                          <span>Coupon (ORIAZA10)</span
-                          ><span class="green">− ₹2,150</span>
-                        </p>
-                        <p>
-                          <span>Shipping</span
-                          ><span class="green">Free</span>
-                        </p>
-                        <p class="total">
-                          <span>Total paid</span><span>₹19,347</span>
-                        </p>
+                      <div class="oh-total">
+                        <small>Total</small><b>₹{{ number_format($o->grand_total) }}</b>
                       </div>
+                      <div class="oh-status">
+                        <span class="status {{ $sClass }}">{{ $sLabel }}</span>
+                      </div>
+                      <button type="button" class="order-toggle" aria-label="Show order details">
+                        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                      </button>
                     </div>
 
-                    <div>
-                      <h5 class="od-title">Order progress</h5>
-                      <ul class="timeline">
-                        <li class="done">
-                          <span class="dot"
-                            ><i
-                              class="fa-solid fa-check"
-                              aria-hidden="true"
-                            ></i
-                          ></span>
-                          <h5>Order Placed</h5>
-                          <p>We have received your order.</p>
-                          <span class="time">28 Oct, 10:42 AM</span>
-                        </li>
-                        <li class="done">
-                          <span class="dot"
-                            ><i
-                              class="fa-solid fa-check"
-                              aria-hidden="true"
-                            ></i
-                          ></span>
-                          <h5>Order Confirmed</h5>
-                          <p>Our team confirmed your order.</p>
-                          <span class="time">28 Oct, 11:05 AM</span>
-                        </li>
-                        <li class="done">
-                          <span class="dot"
-                            ><i
-                              class="fa-solid fa-check"
-                              aria-hidden="true"
-                            ></i
-                          ></span>
-                          <h5>Packed</h5>
-                          <p>Checked by hand and packed securely.</p>
-                          <span class="time">28 Oct, 05:30 PM</span>
-                        </li>
-                        <li class="done">
-                          <span class="dot"
-                            ><i
-                              class="fa-solid fa-check"
-                              aria-hidden="true"
-                            ></i
-                          ></span>
-                          <h5>Dispatched</h5>
+                    <div class="order-detail">
+                      <div class="od-grid">
+                        <div>
+                          <h5 class="od-title">Items in this order</h5>
+                          <div class="od-items">
+                            @foreach ($o->items as $item)
+                              <div class="od-item">
+                                <span class="thumb"><img src="{{ $itemImg($item) }}" alt="" loading="lazy" /></span>
+                                <div class="od-name">
+                                  <h4>{{ $itemName($item) }}</h4>
+                                  <p>{{ $itemMeta($item) }}</p>
+                                </div>
+                                <strong>₹{{ number_format($item->total) }}</strong>
+                              </div>
+                            @endforeach
+                          </div>
+
+                          <h5 class="od-title">Price details</h5>
+                          <div class="od-summary">
+                            <p><span>Subtotal</span><span>₹{{ number_format($o->subtotal) }}</span></p>
+                            @if ((float) $o->discount > 0)
+                              <p>
+                                <span>Coupon{{ $o->coupon_code ? ' (' . $o->coupon_code . ')' : '' }}</span>
+                                <span class="green">− ₹{{ number_format($o->discount) }}</span>
+                              </p>
+                            @endif
+                            @if ((float) $o->tax_amount > 0)
+                              <p>
+                                <span>GST{{ $gstIncl ? ' (included)' : '' }}</span>
+                                <span>{{ $gstIncl ? '' : '+ ' }}₹{{ number_format($o->tax_amount, 2) }}</span>
+                              </p>
+                            @endif
+                            <p>
+                              <span>Shipping</span>
+                              @if ((float) $o->shipping_charge > 0)
+                                <span>+ ₹{{ number_format($o->shipping_charge) }}</span>
+                              @else
+                                <span class="green">Free</span>
+                              @endif
+                            </p>
+                            <p class="total">
+                              <span>{{ $totalLabel }}</span><span>₹{{ number_format($o->grand_total) }}</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <div>
+                          <h5 class="od-title">Order progress</h5>
+                          <ul class="timeline">
+                            @foreach ($history as $h)
+                              @php
+                                $hMeta = $statusMeta[$h->status] ?? [Str::headline($h->status), 'processing'];
+                                $isBad = in_array($h->status, ['cancelled', 'ndr', 'rto']);
+                                $isCurrent = $loop->last && !$isFinal && !$isBad;
+                                $liClass = $isBad ? 'cancel' : ($isCurrent ? 'current' : 'done');
+                              @endphp
+                              <li class="{{ $liClass }}">
+                                <span class="dot">
+                                  @if ($isBad)
+                                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                  @elseif (!$isCurrent)
+                                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                  @endif
+                                </span>
+                                <h5>{{ $hMeta[0] }}</h5>
+                                @if ($h->remarks)
+                                  <p>{{ $h->remarks }}</p>
+                                @endif
+                                <span class="time">{{ $h->created_at->format('d M, h:i A') }}</span>
+                              </li>
+                            @endforeach
+                          </ul>
+                        </div>
+                      </div>
+
+                      <div class="od-info">
+                        <div class="od-box">
+                          <h5 class="od-title">Delivery address</h5>
                           <p>
-                            Shipped from Lucknow with Delhivery Express.
+                            <b>{{ $o->customer_name }}</b><br />
+                            {{ $o->address_line_1 }}{{ $o->address_line_2 ? ', ' . $o->address_line_2 : '' }}<br />
+                            {{ $o->city?->name }}{{ $o->city && $o->state ? ', ' : '' }}{{ $o->state?->name }} -
+                            {{ $o->pincode }}<br />
+                            Mobile: +91 {{ $o->customer_phone }}
                           </p>
-                          <span class="time">30 Oct, 09:15 AM</span>
-                        </li>
-                        <li class="current">
-                          <span class="dot"></span>
-                          <h5>Out for Delivery</h5>
-                          <p>Delivery partner is on the way.</p>
-                          <span class="time">03 Nov, 08:40 AM</span>
-                        </li>
-                        <li>
-                          <span class="dot"></span>
-                          <h5>Delivered</h5>
-                          <p>Expected today, by 8:00 PM.</p>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-
-                  <div class="od-info">
-                    <div class="od-box">
-                      <h5 class="od-title">Delivery address</h5>
-                      <p>
-                        <b>Ananya Kapoor</b><br />B-204, Sunrise Apartments,
-                        Sector 56<br />Gurugram, Haryana - 122011<br />Mobile:
-                        +91 98111 22334
-                      </p>
-                    </div>
-                    <div class="od-box">
-                      <h5 class="od-title">Payment</h5>
-                      <p>
-                        <b>Paid Online (UPI)</b><br />Transaction ID:
-                        TXN84520011<br />Amount: ₹19,347
-                      </p>
-                    </div>
-                    <div class="od-box">
-                      <h5 class="od-title">Shipment</h5>
-                      <p>
-                        <b>Delhivery Express</b><br />AWB: DLV784522109<br />Expected:
-                        03 Nov 2026
-                      </p>
-                    </div>
-                  </div>
-
-                  <div class="od-actions">
-                    <a
-                      href="javascript:void(0);"
-                      class="btn btn-primary btn-sm go-tab"
-                      data-go="2"
-                      ><i
-                        class="fa-solid fa-truck-fast"
-                        aria-hidden="true"
-                      ></i>
-                      Track Order</a
-                    >
-                    <a
-                      href="javascript:void(0);"
-                      class="btn btn-outline-primary btn-sm"
-                      ><i
-                        class="fa-solid fa-file-invoice"
-                        aria-hidden="true"
-                      ></i>
-                      Download Invoice</a
-                    >
-                    <a
-                      href="contact.html"
-                      class="btn btn-outline-primary btn-sm"
-                      ><i
-                        class="fa-solid fa-headset"
-                        aria-hidden="true"
-                      ></i>
-                      Need Help?</a
-                    >
-                  </div>
-                </div>
-              </div>
-
-              <!-- ORDER 2: DELIVERED -->
-              <div class="order-card">
-                <div class="order-head">
-                  <div class="oh-id">
-                    <strong>#ORZ-20431</strong
-                    ><span>Placed on 14 Oct 2026</span>
-                  </div>
-                  <div class="oh-total">
-                    <small>Total</small><b>₹11,499</b>
-                  </div>
-                  <div class="oh-status">
-                    <span class="status delivered">Delivered</span>
-                  </div>
-                  <button
-                    type="button"
-                    class="order-toggle"
-                    aria-label="Show order details"
-                  >
-                    <i
-                      class="fa-solid fa-chevron-down"
-                      aria-hidden="true"
-                    ></i>
-                  </button>
-                </div>
-
-                <div class="order-detail">
-                  <div class="od-grid">
-                    <div>
-                      <h5 class="od-title">Items in this order</h5>
-                      <div class="od-items">
-                        <div class="od-item">
-                          <span class="thumb"
-                            ><img
-                              src="{{ asset('assets/images/new/best-img3_18_11zon.png') }}"
-                              alt=""
-                              loading="lazy"
-                          /></span>
-                          <div class="od-name">
-                            <h4>
-                              Designer Chikankari 3-Piece Unstitched Suit -
-                              Black
-                            </h4>
-                            <p>Black · 3-Piece · Qty 1</p>
-                          </div>
-                          <strong>₹11,499</strong>
                         </div>
-                      </div>
-
-                      <h5 class="od-title">Price details</h5>
-                      <div class="od-summary">
-                        <p><span>Subtotal</span><span>₹11,499</span></p>
-                        <p>
-                          <span>Shipping</span
-                          ><span class="green">Free</span>
-                        </p>
-                        <p class="total">
-                          <span>Total paid</span><span>₹11,499</span>
-                        </p>
-                      </div>
-                    </div>
-
-                    <div>
-                      <h5 class="od-title">Order progress</h5>
-                      <ul class="timeline">
-                        <li class="done">
-                          <span class="dot"
-                            ><i
-                              class="fa-solid fa-check"
-                              aria-hidden="true"
-                            ></i
-                          ></span>
-                          <h5>Order Placed</h5>
-                          <span class="time">14 Oct, 01:12 PM</span>
-                        </li>
-                        <li class="done">
-                          <span class="dot"
-                            ><i
-                              class="fa-solid fa-check"
-                              aria-hidden="true"
-                            ></i
-                          ></span>
-                          <h5>Packed</h5>
-                          <span class="time">16 Oct, 06:40 PM</span>
-                        </li>
-                        <li class="done">
-                          <span class="dot"
-                            ><i
-                              class="fa-solid fa-check"
-                              aria-hidden="true"
-                            ></i
-                          ></span>
-                          <h5>Dispatched</h5>
+                        <div class="od-box">
+                          <h5 class="od-title">Payment</h5>
                           <p>
-                            Shipped from Lucknow with Delhivery Express.
+                            <b>{{ $payLabel($o) }}</b>
+                            @if ($o->razorpay_payment_id)
+                              <br />Transaction ID: {{ $o->razorpay_payment_id }}
+                            @endif
+                            <br />Amount: ₹{{ number_format($o->grand_total) }}
                           </p>
-                          <span class="time">17 Oct, 10:05 AM</span>
-                        </li>
-                        <li class="done">
-                          <span class="dot"
-                            ><i
-                              class="fa-solid fa-check"
-                              aria-hidden="true"
-                            ></i
-                          ></span>
-                          <h5>Delivered</h5>
-                          <p>Parcel handed over to you.</p>
-                          <span class="time">21 Oct, 04:20 PM</span>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-
-                  <div class="od-info">
-                    <div class="od-box">
-                      <h5 class="od-title">Delivery address</h5>
-                      <p>
-                        <b>Ananya Kapoor</b><br />B-204, Sunrise Apartments,
-                        Sector 56<br />Gurugram, Haryana - 122011
-                      </p>
-                    </div>
-                    <div class="od-box">
-                      <h5 class="od-title">Payment</h5>
-                      <p>
-                        <b>Paid Online (Card)</b><br />Transaction ID:
-                        TXN84201377<br />Amount: ₹11,499
-                      </p>
-                    </div>
-                    <div class="od-box">
-                      <h5 class="od-title">Shipment</h5>
-                      <p>
-                        <b>Delhivery Express</b><br />AWB: DLV771340982<br />Delivered:
-                        21 Oct 2026
-                      </p>
-                    </div>
-                  </div>
-
-                  <div class="od-actions">
-                    <a
-                      href="javascript:void(0);"
-                      class="btn btn-primary btn-sm"
-                      data-model=".review-pop"
-                      ><i class="fa-solid fa-star" aria-hidden="true"></i>
-                      Write a Review</a
-                    >
-                    <a
-                      href="javascript:void(0);"
-                      class="btn btn-outline-primary btn-sm"
-                      ><i
-                        class="fa-solid fa-rotate-right"
-                        aria-hidden="true"
-                      ></i>
-                      Buy Again</a
-                    >
-                    <a
-                      href="javascript:void(0);"
-                      class="btn btn-outline-primary btn-sm"
-                      ><i
-                        class="fa-solid fa-file-invoice"
-                        aria-hidden="true"
-                      ></i>
-                      Download Invoice</a
-                    >
-                    <a
-                      href="returns-exchange.html"
-                      class="btn btn-outline-primary btn-sm"
-                      ><i
-                        class="fa-solid fa-rotate-left"
-                        aria-hidden="true"
-                      ></i>
-                      Return / Exchange</a
-                    >
-                  </div>
-                </div>
-              </div>
-
-              <!-- ORDER 3: CANCELLED -->
-              <div class="order-card">
-                <div class="order-head">
-                  <div class="oh-id">
-                    <strong>#ORZ-20377</strong
-                    ><span>Placed on 03 Oct 2026</span>
-                  </div>
-                  <div class="oh-total">
-                    <small>Total</small><b>₹9,799</b>
-                  </div>
-                  <div class="oh-status">
-                    <span class="status cancelled">Cancelled</span>
-                  </div>
-                  <button
-                    type="button"
-                    class="order-toggle"
-                    aria-label="Show order details"
-                  >
-                    <i
-                      class="fa-solid fa-chevron-down"
-                      aria-hidden="true"
-                    ></i>
-                  </button>
-                </div>
-
-                <div class="order-detail">
-                  <div class="od-grid">
-                    <div>
-                      <h5 class="od-title">Items in this order</h5>
-                      <div class="od-items">
-                        <div class="od-item">
-                          <span class="thumb"
-                            ><img
-                              src="{{ asset('assets/images/new/new4_4_11zon.png') }}"
-                              alt=""
-                              loading="lazy"
-                          /></span>
-                          <div class="od-name">
-                            <h4>
-                              Mirror Work Chikankari Party Wear Unstitched
-                              Suit - Midnight Blue
-                            </h4>
-                            <p>Midnight Blue · Unstitched · Qty 1</p>
-                          </div>
-                          <strong>₹9,799</strong>
+                        </div>
+                        <div class="od-box">
+                          <h5 class="od-title">Shipment</h5>
+                          <p>
+                            @if ($o->courier)
+                              <b>{{ $o->courier->name }}</b>
+                              @if ($awb)
+                                <br />AWB: {{ $awb }}
+                              @endif
+                            @else
+                              <b>Not shipped yet</b><br />Tracking details will appear here once dispatched.
+                            @endif
+                          </p>
                         </div>
                       </div>
 
-                      <h5 class="od-title">Refund details</h5>
-                      <div class="od-summary">
-                        <p><span>Refund amount</span><span>₹9,799</span></p>
-                        <p>
-                          <span>Refund to</span
-                          ><span>Original payment method</span>
-                        </p>
-                        <p class="total">
-                          <span>Status</span
-                          ><span class="green">Refund initiated</span>
-                        </p>
+                      <div class="od-actions">
+                        @if ($isActive)
+                          <a href="{{ $trackUrl($o) }}" class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-truck-fast" aria-hidden="true"></i> Track Order
+                          </a>
+                        @endif
+                        @if ($o->invoice)
+                          <a href="{{ route('account.orders.invoice', $o) }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Download Invoice
+                          </a>
+                        @endif
+                        <a href="{{ route('contact') }}" class="btn btn-outline-primary btn-sm">
+                          <i class="fa-solid fa-headset" aria-hidden="true"></i> Need Help?
+                        </a>
                       </div>
                     </div>
-
-                    <div>
-                      <h5 class="od-title">Order progress</h5>
-                      <ul class="timeline">
-                        <li class="done">
-                          <span class="dot"
-                            ><i
-                              class="fa-solid fa-check"
-                              aria-hidden="true"
-                            ></i
-                          ></span>
-                          <h5>Order Placed</h5>
-                          <span class="time">03 Oct, 03:18 PM</span>
-                        </li>
-                        <li class="cancel">
-                          <span class="dot"
-                            ><i
-                              class="fa-solid fa-xmark"
-                              aria-hidden="true"
-                            ></i
-                          ></span>
-                          <h5>Order Cancelled</h5>
-                          <p>Cancelled by you before dispatch.</p>
-                          <span class="time">03 Oct, 05:02 PM</span>
-                        </li>
-                        <li class="done">
-                          <span class="dot"
-                            ><i
-                              class="fa-solid fa-check"
-                              aria-hidden="true"
-                            ></i
-                          ></span>
-                          <h5>Refund Initiated</h5>
-                          <p>Amount will reflect in 5-7 working days.</p>
-                          <span class="time">04 Oct, 10:30 AM</span>
-                        </li>
-                      </ul>
-                    </div>
                   </div>
+                @endforeach
 
-                  <div class="od-actions">
-                    <a
-                      href="javascript:void(0);"
-                      class="btn btn-primary btn-sm"
-                      ><i
-                        class="fa-solid fa-rotate-right"
-                        aria-hidden="true"
-                      ></i>
-                      Buy Again</a
-                    >
-                    <a
-                      href="contact.html"
-                      class="btn btn-outline-primary btn-sm"
-                      ><i
-                        class="fa-solid fa-headset"
-                        aria-hidden="true"
-                      ></i>
-                      Need Help?</a
-                    >
+                @if ($orders->hasPages())
+                  <div class="od-actions" style="justify-content:center;margin-top:20px">
+                    @if (!$orders->onFirstPage())
+                      <a href="{{ $orders->previousPageUrl() }}#tab-3" class="btn btn-outline-primary btn-sm">
+                        <i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i> Newer
+                      </a>
+                    @endif
+                    <span class="muted" style="align-self:center">Page {{ $orders->currentPage() }} of
+                      {{ $orders->lastPage() }}</span>
+                    @if ($orders->hasMorePages())
+                      <a href="{{ $orders->nextPageUrl() }}#tab-3" class="btn btn-outline-primary btn-sm">
+                        Older <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
+                      </a>
+                    @endif
                   </div>
-                </div>
-              </div>
-
-              <!-- EMPTY STATE: <div class="empty-state"> ...dashboard tab wala markup... </div> -->
+                @endif
+              @endif
             </div>
           </div>
 
@@ -968,197 +533,78 @@
                 <h3>
                   <i class="fa-regular fa-heart" aria-hidden="true"></i>
                   My Wishlist
-                  <span class="muted wish-count">(3 items)</span>
+                  <span class="muted wish-count">({{ $wishlist->count() }} {{ Str::plural('item', $wishlist->count()) }})</span>
                 </h3>
               </div>
 
-              <div class="wish-grid">
-                <article class="wish-card">
-                  <button
-                    type="button"
-                    class="wish-remove"
-                    aria-label="Remove from wishlist"
-                  >
-                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                  </button>
-                  <a href="product-detail.html" class="wish-image">
-                    <img
-                      src="{{ asset('assets/images/new/new2_8_11zon.png') }}"
-                      alt="Embellished Chikankari 3-Piece Unstitched Suit - Emerald"
-                      loading="lazy"
-                    />
-                    <span class="badge">-17%</span>
-                  </a>
-                  <div class="wish-info">
-                    <span class="cat">Embellished Chikankari</span>
-                    <h4>
-                      <a href="product-detail.html"
-                        >Embellished Chikankari 3-Piece Unstitched Suit -
-                        Emerald</a
-                      >
-                    </h4>
-                    <div class="wish-price">
-                      <strong>₹14,999</strong><del>₹17,999</del
-                      ><span class="save">Save ₹3,000</span>
-                    </div>
-                    <span class="stock in"
-                      ><i
-                        class="fa-solid fa-circle-check"
-                        aria-hidden="true"
-                      ></i>
-                      In Stock</span
-                    >
-                    <div class="wish-cta">
-                      <button
-                        type="button"
-                        class="btn btn-primary btn-sm"
-                        data-id="SKU-C17"
-                        data-name="Embellished Chikankari 3-Piece Unstitched Suit - Emerald"
-                        data-toast-title="Added to Bag"
-                        data-toast-text="Embellished Chikankari 3-Piece Unstitched Suit - Emerald has been added to your bag."
-                        data-toast-type="success"
-                      >
-                        <i
-                          class="fa-solid fa-bag-shopping"
-                          aria-hidden="true"
-                        ></i>
-                        Add to Bag
+              @if ($wishlist->isNotEmpty())
+                <div class="wish-grid">
+                  @foreach ($wishlist as $w)
+                    @php
+                      $p = $w->product;
+                      $pUrl = route('product.show', $p->slug ?: $p->id);
+                      $pPct = $p->discount_percent;
+                      $pIn = $p->stock > 0;
+                      $pOpts = $p->variants->where('status', true)->isNotEmpty();
+                      $pCat = $p->subcategory?->name ?? $p->category?->name;
+                    @endphp
+                    <article class="wish-card {{ $pIn ? '' : 'out' }}" data-product="{{ $p->id }}">
+                      <button type="button" class="wish-remove" aria-label="Remove from wishlist">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                       </button>
-                      <a
-                        href="product-detail.html"
-                        class="btn btn-outline-primary btn-sm"
-                        >View</a
-                      >
-                    </div>
-                  </div>
-                </article>
+                      <a href="{{ $pUrl }}" class="wish-image">
+                        <img src="{{ $p->display_image }}" alt="{{ $p->name }}" loading="lazy" />
+                        @if ($pPct > 0)
+                          <span class="badge">-{{ $pPct }}%</span>
+                        @endif
+                      </a>
+                      <div class="wish-info">
+                        @if ($pCat)
+                          <span class="cat">{{ $pCat }}</span>
+                        @endif
+                        <h4><a href="{{ $pUrl }}">{{ $p->name }}</a></h4>
+                        <div class="wish-price">
+                          <strong>₹{{ number_format($p->price) }}</strong>
+                          @if ($pPct > 0)
+                            <del>₹{{ number_format($p->mrp) }}</del><span class="save">Save ₹{{ number_format($p->mrp - $p->price) }}</span>
+                          @endif
+                        </div>
+                        @if ($pIn)
+                          <span class="stock in"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> In Stock</span>
+                        @else
+                          <span class="stock"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> Out of Stock</span>
+                        @endif
+                        <div class="wish-cta">
+                          @if (!$pIn)
+                            <button type="button" class="btn btn-primary btn-sm" disabled>
+                              <i class="fa-regular fa-bell" aria-hidden="true"></i> Notify Me
+                            </button>
+                          @elseif ($pOpts)
+                            <a href="{{ $pUrl }}" class="btn btn-primary btn-sm">
+                              <i class="fa-solid fa-sliders" aria-hidden="true"></i> Select Options
+                            </a>
+                          @else
+                            <button type="button" class="btn btn-primary btn-sm wish-add" data-id="{{ $p->id }}"
+                              data-qty="{{ max(1, (int) $p->min_qty) }}">
+                              <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> Add to Bag
+                            </button>
+                          @endif
+                          <a href="{{ $pUrl }}" class="btn btn-outline-primary btn-sm">View</a>
+                        </div>
+                      </div>
+                    </article>
+                  @endforeach
+                </div>
+              @endif
 
-                <article class="wish-card">
-                  <button
-                    type="button"
-                    class="wish-remove"
-                    aria-label="Remove from wishlist"
-                  >
-                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                  </button>
-                  <a href="product-detail.html" class="wish-image">
-                    <img
-                      src="{{ asset('assets/images/new/new1_10_11zon.png') }}"
-                      alt="Zari Work Chikankari Wedding Unstitched Suit - Wine"
-                      loading="lazy"
-                    />
-                    <span class="badge">-17%</span>
-                  </a>
-                  <div class="wish-info">
-                    <span class="cat">Wedding Collection</span>
-                    <h4>
-                      <a href="product-detail.html"
-                        >Zari Work Chikankari Wedding Unstitched Suit -
-                        Wine</a
-                      >
-                    </h4>
-                    <div class="wish-price">
-                      <strong>₹12,499</strong><del>₹14,999</del
-                      ><span class="save">Save ₹2,500</span>
-                    </div>
-                    <span class="stock in"
-                      ><i
-                        class="fa-solid fa-circle-check"
-                        aria-hidden="true"
-                      ></i>
-                      In Stock</span
-                    >
-                    <div class="wish-cta">
-                      <button
-                        type="button"
-                        class="btn btn-primary btn-sm"
-                        data-id="SKU-C7"
-                        data-name="Zari Work Chikankari Wedding Unstitched Suit - Wine"
-                        data-toast-title="Added to Bag"
-                        data-toast-text="Zari Work Chikankari Wedding Unstitched Suit - Wine has been added to your bag."
-                        data-toast-type="success"
-                      >
-                        <i
-                          class="fa-solid fa-bag-shopping"
-                          aria-hidden="true"
-                        ></i>
-                        Add to Bag
-                      </button>
-                      <a
-                        href="product-detail.html"
-                        class="btn btn-outline-primary btn-sm"
-                        >View</a
-                      >
-                    </div>
-                  </div>
-                </article>
-
-                <article class="wish-card out">
-                  <button
-                    type="button"
-                    class="wish-remove"
-                    aria-label="Remove from wishlist"
-                  >
-                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                  </button>
-                  <a href="product-detail.html" class="wish-image">
-                    <img
-                      src="{{ asset('assets/images/new/new3_6_11zon.png') }}"
-                      alt="Sequins Work Chikankari Unstitched Suit - Rose Gold"
-                      loading="lazy"
-                    />
-                  </a>
-                  <div class="wish-info">
-                    <span class="cat">Sequins Work</span>
-                    <h4>
-                      <a href="product-detail.html"
-                        >Sequins Work Chikankari Unstitched Suit - Rose
-                        Gold</a
-                      >
-                    </h4>
-                    <div class="wish-price">
-                      <strong>₹10,999</strong><del>₹12,999</del
-                      ><span class="save">Save ₹2,000</span>
-                    </div>
-                    <span class="stock"
-                      ><i
-                        class="fa-solid fa-circle-xmark"
-                        aria-hidden="true"
-                      ></i>
-                      Out of Stock</span
-                    >
-                    <div class="wish-cta">
-                      <button
-                        type="button"
-                        class="btn btn-primary btn-sm"
-                        disabled
-                      >
-                        <i
-                          class="fa-regular fa-bell"
-                          aria-hidden="true"
-                        ></i>
-                        Notify Me
-                      </button>
-                      <a
-                        href="product-detail.html"
-                        class="btn btn-outline-primary btn-sm"
-                        >View</a
-                      >
-                    </div>
-                  </div>
-                </article>
-              </div>
-
-              <!-- Empty state (JS se tab dikhta hai jab saare items remove ho jayein) -->
-              <div class="empty-state wish-empty">
+              <!-- Empty state: server shows it when empty, JS shows it after the last item is removed -->
+              <div class="empty-state wish-empty" @if ($wishlist->isEmpty()) style="display:block" @endif>
                 <i class="fa-regular fa-heart" aria-hidden="true"></i>
                 <h4>Your wishlist is empty</h4>
                 <p>
                   Save the Chikankari styles you love and find them here.
                 </p>
-                <a href="all-product-listing.html" class="btn btn-primary"
-                  >Explore Collection</a
-                >
+                <a href="{{ route('products') }}" class="btn btn-primary">Explore Collection</a>
               </div>
             </div>
           </div>
@@ -1172,127 +618,90 @@
                   <i class="fa-regular fa-user" aria-hidden="true"></i>
                   Personal Details
                 </h3>
-                <button
-                  type="button"
-                  class="btn btn-outline-primary btn-sm edit-toggle"
-                >
-                  <span class="t-edit"
-                    ><i class="fa-solid fa-pen" aria-hidden="true"></i>
-                    Edit</span
-                  >
-                  <span class="t-close"
-                    ><i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                    Close</span
-                  >
+                <button type="button" class="btn btn-outline-primary btn-sm edit-toggle">
+                  <span class="t-edit"><i class="fa-solid fa-pen" aria-hidden="true"></i>
+                    Edit</span>
+                  <span class="t-close"><i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    Close</span>
                 </button>
               </div>
 
               <!-- view mode -->
               <div class="view-box">
                 <div class="profile-head">
-                  <span class="avatar lg">A</span>
+                  @if ($avatarUrl)
+                    <span class="avatar lg"><img src="{{ $avatarUrl }}" alt="{{ $customer->name }}" /></span>
+                  @else
+                    <span class="avatar lg">{{ $initial }}</span>
+                  @endif
                   <div>
-                    <h4>Ananya Kapoor</h4>
-                    <p>Orizaa member since Jan 2026</p>
+                    <h4>{{ $customer->name }}</h4>
+                    <p>Orizaa member since {{ $customer->created_at->format('M Y') }}</p>
                   </div>
                 </div>
                 <div class="detail-list">
                   <div>
                     <small>Full Name</small>
-                    <p>Ananya Kapoor</p>
+                    <p>{{ $customer->name }}</p>
                   </div>
                   <div>
                     <small>Email</small>
-                    <p>ananya@example.com</p>
+                    <p>{{ $customer->email }}</p>
                   </div>
                   <div>
                     <small>Mobile</small>
-                    <p>+91 98111 22334</p>
+                    <p>{{ $customer->mobile ? '+91 ' . $customer->mobile : '—' }}</p>
                   </div>
                   <div>
                     <small>Date of Birth</small>
-                    <p>12 Aug 1996</p>
+                    <p>{{ $customer->dob ? \Carbon\Carbon::parse($customer->dob)->format('d M Y') : '—' }}</p>
                   </div>
                 </div>
               </div>
 
               <!-- edit mode -->
               <div class="edit-box">
-                <form
-                  class="form profile-form"
-                  action="/profile/update"
-                  method="post"
-                  enctype="multipart/form-data"
-                >
-@csrf
+                <form class="form profile-form" action="{{ route('account.profile.update') }}" method="post"
+                  enctype="multipart/form-data" novalidate>
+                  @csrf
                   <div class="avatar-upload">
-                    <span class="avatar lg">A</span>
+                    @if ($avatarUrl)
+                      <span class="avatar lg"><img src="{{ $avatarUrl }}" alt="" id="pf-preview" /></span>
+                    @else
+                      <span class="avatar lg" id="pf-preview-wrap">{{ $initial }}</span>
+                    @endif
                     <div>
-                      <label
-                        class="btn btn-outline-primary btn-sm"
-                        for="pf-photo"
-                        ><i
-                          class="fa-solid fa-camera"
-                          aria-hidden="true"
-                        ></i>
-                        Change Photo</label
-                      >
-                      <input
-                        type="file"
-                        id="pf-photo"
-                        name="photo"
-                        accept="image/*"
-                        hidden
-                      />
+                      <label class="btn btn-outline-primary btn-sm" for="pf-photo"><i class="fa-solid fa-camera"
+                          aria-hidden="true"></i>
+                        Change Photo</label>
+                      <input type="file" id="pf-photo" name="avatar" accept="image/*" hidden />
                       <p>JPG or PNG, max 2 MB.</p>
+                      <span class="error" data-for="avatar"></span>
                     </div>
                   </div>
 
                   <div class="form-grid">
                     <div class="form-group">
-                      <input
-                        type="text"
-                        id="pf-name"
-                        name="name"
-                        value="Ananya Kapoor"
-                        placeholder=" "
-                        required
-                      />
+                      <input type="text" id="pf-name" name="name" value="{{ $customer->name }}" placeholder=" "
+                        required />
                       <label for="pf-name">Full Name</label>
                       <span class="error"></span>
                     </div>
                     <div class="form-group">
-                      <input
-                        type="email"
-                        id="pf-email"
-                        name="email"
-                        value="ananya@example.com"
-                        placeholder=" "
-                        readonly
-                      />
+                      <input type="email" id="pf-email" value="{{ $customer->email }}" placeholder=" " readonly />
                       <label for="pf-email">Email</label>
                       <span class="error"></span>
                     </div>
                     <div class="form-group">
-                      <input
-                        type="tel"
-                        id="pf-mobile"
-                        name="mobile"
-                        value="+91 98111 22334"
-                        placeholder=" "
-                        required
-                      />
+                      <input type="tel" id="pf-mobile" name="mobile" value="{{ $customer->mobile }}" placeholder=" "
+                        inputmode="numeric" required />
                       <label for="pf-mobile">Mobile Number</label>
                       <span class="error"></span>
                     </div>
                     <div class="form-group has-icon calender-icon">
-                      <input
-                        type="text"
-                        id="pf-dob"
-                        name="dob"
-                        value="12 Aug 1996"
-                        placeholder=" "
-                      />
+                      <input type="text" id="pf-dob" name="dob"
+                        value="{{ $customer->dob ? \Carbon\Carbon::parse($customer->dob)->format('d M Y') : '' }}"
+                        placeholder=" " autocomplete="off" />
                       <label for="pf-dob">Date of Birth</label>
                       <span class="error"></span>
                     </div>
@@ -1302,10 +711,7 @@
                     <button type="submit" class="btn btn-primary">
                       Save Changes
                     </button>
-                    <button
-                      type="button"
-                      class="btn btn-outline-primary edit-cancel"
-                    >
+                    <button type="button" class="btn btn-outline-primary edit-cancel">
                       Cancel
                     </button>
                   </div>
@@ -1317,192 +723,127 @@
             <div class="dash-panel">
               <div class="panel-head">
                 <h3>
-                  <i
-                    class="fa-solid fa-location-dot"
-                    aria-hidden="true"
-                  ></i>
+                  <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
                   Saved Addresses
                 </h3>
-                <button
-                  type="button"
-                  class="btn btn-outline-primary btn-sm addr-open"
-                >
+                <button type="button" class="btn btn-outline-primary btn-sm addr-add">
                   <i class="fa-solid fa-plus" aria-hidden="true"></i> Add
                   New
                 </button>
               </div>
 
               <div class="addr-list">
-                <div class="addr-card">
-                  <span class="addr-type default">Home · Default</span>
-                  <h5>Ananya Kapoor</h5>
-                  <p>
-                    B-204, Sunrise Apartments, Sector 56, Golf Course
-                    Road<br />Gurugram, Haryana - 122011<br />Mobile: +91
-                    98111 22334
-                  </p>
-                  <div class="addr-actions">
-                    <a href="javascript:void(0);" class="addr-open"
-                      ><i class="fa-solid fa-pen" aria-hidden="true"></i>
-                      Edit</a
-                    >
-                    <a href="javascript:void(0);" class="remove"
-                      ><i
-                        class="fa-regular fa-trash-can"
-                        aria-hidden="true"
-                      ></i>
-                      Remove</a
-                    >
+                @forelse ($addresses as $a)
+                  @php
+                    $aPayload = [
+                      'id' => $a->id,
+                      'name' => $a->name,
+                      'phone' => $a->phone,
+                      'address_line_1' => $a->address_line_1,
+                      'address_line_2' => $a->address_line_2,
+                      'state_id' => $a->state_id,
+                      'city_id' => $a->city_id,
+                      'pincode' => $a->pincode,
+                      'address_type' => $a->address_type ?: 'home',
+                      'is_default' => (bool) $a->is_default,
+                    ];
+                  @endphp
+                  <div class="addr-card" data-address="{{ json_encode($aPayload) }}">
+                    <span class="addr-type {{ $a->is_default ? 'default' : '' }}">
+                      {{ $typeLabels[$a->address_type] ?? 'Home' }}{{ $a->is_default ? ' · Default' : '' }}
+                    </span>
+                    <h5>{{ $a->name }}</h5>
+                    <p>
+                      {{ $a->address_line_1 }}{{ $a->address_line_2 ? ', ' . $a->address_line_2 : '' }}<br />{{ $a->city?->name }}{{ $a->city && $a->state ? ', ' : '' }}{{ $a->state?->name }}
+                      - {{ $a->pincode }}<br />Mobile: +91 {{ $a->phone }}
+                    </p>
+                    <div class="addr-actions">
+                      <a href="javascript:void(0);" class="addr-edit"><i class="fa-solid fa-pen" aria-hidden="true"></i>
+                        Edit</a>
+                      @unless ($a->is_default)
+                        <a href="javascript:void(0);" class="addr-default"><i class="fa-regular fa-star"
+                            aria-hidden="true"></i> Make default</a>
+                      @endunless
+                      <a href="javascript:void(0);" class="remove addr-remove"><i class="fa-regular fa-trash-can"
+                          aria-hidden="true"></i>
+                        Remove</a>
+                    </div>
                   </div>
-                </div>
-
-                <div class="addr-card">
-                  <span class="addr-type">Work</span>
-                  <h5>Ananya Kapoor</h5>
-                  <p>
-                    Tower C, 7th Floor, Sector 62, Near Metro Station<br />Noida,
-                    Uttar Pradesh - 201301<br />Mobile: +91 98111 22334
-                  </p>
-                  <div class="addr-actions">
-                    <a href="javascript:void(0);" class="addr-open"
-                      ><i class="fa-solid fa-pen" aria-hidden="true"></i>
-                      Edit</a
-                    >
-                    <a href="javascript:void(0);" class="remove"
-                      ><i
-                        class="fa-regular fa-trash-can"
-                        aria-hidden="true"
-                      ></i>
-                      Remove</a
-                    >
-                  </div>
-                </div>
+                @empty
+                  <p class="addr-empty">You have not saved any address yet.</p>
+                @endforelse
               </div>
 
               <!-- add / edit address form -->
               <div class="addr-form">
-                <h5 class="od-title">Address details</h5>
-                <form
-                  class="form address-form"
-                  action="/profile/address"
-                  method="post"
-                >
-@csrf
+                <h5 class="od-title" id="addr-title">Address details</h5>
+                <form class="form address-form" action="{{ route('account.address.store') }}" method="post" novalidate>
+                  @csrf
                   <div class="form-grid">
                     <div class="form-group">
-                      <input
-                        type="text"
-                        id="ad-name"
-                        name="name"
-                        placeholder=" "
-                        required
-                      />
+                      <input type="text" id="ad-name" name="name" placeholder=" " required />
                       <label for="ad-name">Full Name</label>
                       <span class="error"></span>
                     </div>
                     <div class="form-group">
-                      <input
-                        type="tel"
-                        id="ad-mobile"
-                        name="mobile"
-                        placeholder=" "
-                        required
-                      />
+                      <input type="tel" id="ad-mobile" name="phone" placeholder=" " inputmode="numeric" maxlength="10"
+                        required />
                       <label for="ad-mobile">Mobile Number</label>
                       <span class="error"></span>
                     </div>
                     <div class="form-group">
-                      <input
-                        type="text"
-                        id="ad-pin"
-                        name="pincode"
-                        placeholder=" "
-                        required
-                      />
+                      <input type="text" id="ad-pin" name="pincode" placeholder=" " inputmode="numeric" maxlength="6"
+                        required />
                       <label for="ad-pin">Pincode</label>
                       <span class="error"></span>
                     </div>
-                    <div class="form-group">
-                      <input
-                        type="text"
-                        id="ad-city"
-                        name="city"
-                        placeholder=" "
-                        required
-                      />
+                    <div class="form-group has-select">
+                      <select id="ad-state" name="state_id" required>
+                        <option value="">Select state</option>
+                        @foreach ($states as $s)
+                          <option value="{{ $s->id }}">{{ $s->name }}</option>
+                        @endforeach
+                      </select>
+                      <label for="ad-state">State</label>
+                      <span class="error"></span>
+                    </div>
+                    <div class="form-group has-select">
+                      <select id="ad-city" name="city_id" required disabled>
+                        <option value="">Select city</option>
+                      </select>
                       <label for="ad-city">City</label>
                       <span class="error"></span>
                     </div>
                     <div class="form-group">
-                      <input
-                        type="text"
-                        id="ad-state"
-                        name="state"
-                        placeholder=" "
-                        required
-                      />
-                      <label for="ad-state">State</label>
-                      <span class="error"></span>
-                    </div>
-                    <div class="form-group">
-                      <input
-                        type="text"
-                        id="ad-landmark"
-                        name="landmark"
-                        placeholder=" "
-                      />
-                      <label for="ad-landmark">Landmark (optional)</label>
+                      <input type="text" id="ad-line1" name="address_line_1" placeholder=" " required />
+                      <label for="ad-line1">House / flat no., building</label>
                       <span class="error"></span>
                     </div>
                     <div class="form-group full">
-                      <input
-                        type="text"
-                        id="ad-line"
-                        name="address"
-                        placeholder=" "
-                        required
-                      />
-                      <label for="ad-line"
-                        >House no., building, street, area</label
-                      >
+                      <input type="text" id="ad-line2" name="address_line_2" placeholder=" " />
+                      <label for="ad-line2">Street, area, landmark (optional)</label>
                       <span class="error"></span>
                     </div>
                   </div>
 
                   <div class="addr-extra">
                     <div class="type-pills">
-                      <label class="pill"
-                        ><input
-                          type="radio"
-                          name="type"
-                          value="home"
-                          checked
-                        />
-                        <span>Home</span></label
-                      >
-                      <label class="pill"
-                        ><input type="radio" name="type" value="work" />
-                        <span>Work</span></label
-                      >
-                      <label class="pill"
-                        ><input type="radio" name="type" value="other" />
-                        <span>Other</span></label
-                      >
+                      <label class="pill"><input type="radio" name="address_type" value="home" checked />
+                        <span>Home</span></label>
+                      <label class="pill"><input type="radio" name="address_type" value="office" />
+                        <span>Work</span></label>
+                      <label class="pill"><input type="radio" name="address_type" value="other" />
+                        <span>Other</span></label>
                     </div>
-                    <label class="check"
-                      ><input type="checkbox" name="is_default" />
-                      <span>Make this my default address</span></label
-                    >
+                    <label class="check"><input type="checkbox" name="is_default" value="1" />
+                      <span>Make this my default address</span></label>
                   </div>
 
                   <div class="form-actions">
                     <button type="submit" class="btn btn-primary">
                       Save Address
                     </button>
-                    <button
-                      type="button"
-                      class="btn btn-outline-primary addr-cancel"
-                    >
+                    <button type="button" class="btn btn-outline-primary addr-cancel">
                       Cancel
                     </button>
                   </div>
@@ -1513,16 +854,12 @@
         </div>
 
         <!-- ===== Sign out ===== -->
-        <a
-          href="javascript:void(0)"
-          class="btn btn-outline-primary logout-btn"
-        >
-          <i
-            class="fa-solid fa-arrow-right-from-bracket"
-            aria-hidden="true"
-          ></i>
+        <a href="javascript:void(0)" class="btn btn-outline-primary logout-btn"
+          onclick="document.getElementById('dashLogout').submit()">
+          <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
           Sign Out
         </a>
+        <form id="dashLogout" action="{{ route('user.logout') }}" method="post" hidden>@csrf</form>
       </div>
     </div>
   </section>
@@ -1530,136 +867,351 @@
 @endsection
 
 @push('scripts')
-<script>
-      $(function () {
-        var $dash = $(".dash-secA");
-        var $nav = $dash.find(".tab-nav");
-        var $content = $dash.find(".tab-nav-content");
+  <script>
+    $(function () {
+      var $dash = $(".dash-secA");
+      var $nav = $dash.find(".tab-nav");
+      var $content = $dash.find(".tab-nav-content");
 
-        // ===== Tab activate (common JS par depend nahi) =====
-        function activateTab(n) {
-          var $li = $nav.children('li[data-tab="' + n + '"]');
-          var $target = $content.children('.tabs[data-tab="' + n + '"]');
-          if (!$li.length || !$target.length) return false;
+      var csrf = $('meta[name="csrf-token"]').attr("content");
+      var headers = { "X-CSRF-TOKEN": csrf, "Accept": "application/json" };
+      var URL = {
+        wishRemove: "{{ route('account.wishlist.remove', '__ID__') }}",
+        cartAdd: "{{ route('cart.add') }}",
+        addrStore: "{{ route('account.address.store') }}",
+        addrUpdate: "{{ route('account.address.update', '__ID__') }}",
+        addrDelete: "{{ route('account.address.delete', '__ID__') }}",
+        cities: "{{ route('state.cities', '__ID__') }}"
+      };
 
-          $li.addClass("active").siblings().removeClass("active");
-          $target.addClass("active").siblings(".tabs").removeClass("active");
-
-          // tab-nav mobile par scroll hota hai, active tab dikhao
-          var el = $li.get(0);
-          if (el && el.scrollIntoView && $nav.css("overflow-x") === "auto") {
-            $nav.scrollLeft(el.offsetLeft - 20);
-          }
-          return true;
-        }
-
-        function scrollToDash() {
-          $("html, body").animate({ scrollTop: $dash.offset().top - 150 }, 300);
-        }
-
-        // ===== Hash se tab kholna (dashboard.html#tab-1 ... #tab-5) =====
-        function openTabFromHash(scroll) {
-          var h = window.location.hash.match(/^#tab-(\d+)$/);
-          if (!h) return;
-          if (activateTab(h[1]) && scroll) scrollToDash();
-        }
-
-        // page load pe (alag-alag timing ke liye 3 baar, safe hai)
-        openTabFromHash(false);
-        $(window).on("load", function () {
-          openTabFromHash(true);
+      var notify = function (type, title, text) {
+        if (typeof window.showToast === "function") window.showToast(title, text || "", type);
+        else window.alert((title ? title + ": " : "") + (text || ""));
+      };
+      var failMessage = function (xhr) {
+        var j = xhr.responseJSON || {};
+        if (j.errors) return j.errors[Object.keys(j.errors)[0]][0];
+        if (j.message) return j.message;
+        if (xhr.status === 419) return "Your session expired. Please refresh the page.";
+        if (xhr.status === 429) return "Too many attempts. Please try again in a minute.";
+        return "Something went wrong. Please try again.";
+      };
+      var showErrors = function ($form, xhr) {
+        $form.find(".error").text("");
+        var errs = (xhr.responseJSON && xhr.responseJSON.errors) || null;
+        if (!errs) return notify("error", "Error", failMessage(xhr));
+        $.each(errs, function (field, msgs) {
+          var $f = $form.find('[name="' + field + '"]');
+          var $err = $f.closest(".form-group").find(".error");
+          if (!$err.length) $err = $form.find('.error[data-for="' + field + '"]');
+          $err.text(msgs[0]);
         });
+        notify("error", "Please check the form", failMessage(xhr));
+      };
+      var reloadTab = function (n) {
         setTimeout(function () {
-          openTabFromHash(false);
-        }, 300);
+          window.location.hash = "#tab-" + n;
+          window.location.reload();
+        }, 600);
+      };
 
-        // hash badle (dashboard par hi header/footer link click ho)
-        $(window).on("hashchange", function () {
-          openTabFromHash(true);
-        });
+      // ===== Tab activate (common JS par depend nahi) =====
+      function activateTab(n) {
+        var $li = $nav.children('li[data-tab="' + n + '"]');
+        var $target = $content.children('.tabs[data-tab="' + n + '"]');
+        if (!$li.length || !$target.length) return false;
 
-        // same hash par dobara click karne par bhi kaam kare
-        $(document).on("click", 'a[href*="dashboard.html#tab-"]', function () {
-          var m = this.getAttribute("href").match(/#tab-(\d+)$/);
-          var onDash = /dashboard\.html$/.test(
-            window.location.pathname.split("/").pop(),
-          );
-          if (m && onDash) {
-            activateTab(m[1]);
-            scrollToDash();
-          }
-        });
+        $li.addClass("active").siblings().removeClass("active");
+        $target.addClass("active").siblings(".tabs").removeClass("active");
 
-        // tab click par URL hash update (refresh par wahi tab khule)
-        $nav.children("li").on("click", function () {
-          try {
-            history.replaceState(null, "", "#tab-" + $(this).data("tab"));
-          } catch (e) {}
-        });
+        // tab-nav mobile par scroll hota hai, active tab dikhao
+        var el = $li.get(0);
+        if (el && el.scrollIntoView && $nav.css("overflow-x") === "auto") {
+          $nav.scrollLeft(el.offsetLeft - 20);
+        }
+        return true;
+      }
 
-        // ===== "View all / Track" links =====
-        $(".go-tab").on("click", function () {
-          var n = $(this).data("go");
-          $nav.children('li[data-tab="' + n + '"]').trigger("click");
-          activateTab(n);
-          scrollToDash();
-        });
+      function scrollToDash() {
+        $("html, body").animate({ scrollTop: $dash.offset().top - 150 }, 300);
+      }
 
-        // ===== Order detail: slide up / down (ek time pe ek open) =====
-        $(".order-head").on("click", function () {
-          var $card = $(this).closest(".order-card");
-          $card
-            .siblings(".order-card.open")
-            .removeClass("open")
-            .find(".order-detail")
-            .slideUp(300);
-          $card.toggleClass("open").find(".order-detail").slideToggle(300);
-        });
+      // ===== Hash se tab kholna (dashboard.html#tab-1 ... #tab-5) =====
+      function openTabFromHash(scroll) {
+        var h = window.location.hash.match(/^#tab-(\d+)$/);
+        if (!h) return;
+        if (activateTab(h[1]) && scroll) scrollToDash();
+      }
 
-        // ===== Orders search =====
-        $(".orders-bar").on("submit", function (e) {
-          e.preventDefault();
-        });
-        $("#od-search").on("input", function () {
-          var q = $.trim($(this).val()).toLowerCase();
-          $dash.find(".order-card").each(function () {
-            $(this).toggle($(this).text().toLowerCase().indexOf(q) > -1);
-          });
-        });
+      @if (request()->filled('track'))
+        if (!window.location.hash) window.location.hash = "#tab-2";
+      @endif
+      // page load pe (alag-alag timing ke liye 3 baar, safe hai)
+      openTabFromHash(false);
+      $(window).on("load", function () {
+        openTabFromHash(true);
+      });
+      setTimeout(function () {
+        openTabFromHash(false);
+      }, 300);
 
-        // ===== Wishlist: remove =====
-        $(".wish-remove").on("click", function () {
-          var $card = $(this).closest(".wish-card");
-          $card.fadeOut(250, function () {
-            $card.remove();
-            var n = $(".wish-grid .wish-card").length;
-            $(".wish-count").text("(" + n + " items)");
-            $nav.children('li[data-tab="4"]').find(".count").text(n);
-            if (!n) {
-              $(".wish-grid").hide();
-              $(".wish-empty").show();
-            }
-          });
-        });
+      // hash badle (dashboard par hi header/footer link click ho)
+      $(window).on("hashchange", function () {
+        openTabFromHash(true);
+      });
 
-        // ===== Profile: view <-> edit =====
-        $(".edit-toggle").on("click", function () {
-          var $p = $(this).closest(".dash-panel");
-          $(this).toggleClass("is-open");
-          $p.find(".view-box").slideToggle(250);
-          $p.find(".edit-box").slideToggle(250);
-        });
-        $(".edit-cancel").on("click", function () {
-          $(this).closest(".dash-panel").find(".edit-toggle").trigger("click");
-        });
+      // same page ke #tab-N links par bhi tab badle
+      $(document).on("click", 'a[href*="#tab-"]', function () {
+        var m = this.getAttribute("href").match(/#tab-(\d+)$/);
+        if (!m || this.pathname !== window.location.pathname) return;
+        activateTab(m[1]);
+        scrollToDash();
+      });
 
-        // ===== Address form open / close =====
-        $(".addr-open").on("click", function () {
-          $(".addr-form").slideDown(250);
-        });
-        $(".addr-cancel").on("click", function () {
-          $(".addr-form").slideUp(250);
+      // tab click par URL hash update (refresh par wahi tab khule)
+      $nav.children("li").on("click", function () {
+        try {
+          history.replaceState(null, "", "#tab-" + $(this).data("tab"));
+        } catch (e) { }
+      });
+
+      // ===== "View all / Track" links =====
+      $(".go-tab").on("click", function () {
+        var n = $(this).data("go");
+        $nav.children('li[data-tab="' + n + '"]').trigger("click");
+        activateTab(n);
+        scrollToDash();
+      });
+
+      // ===== Order detail: slide up / down (ek time pe ek open) =====
+      $(".order-head").on("click", function () {
+        var $card = $(this).closest(".order-card");
+        $card
+          .siblings(".order-card.open")
+          .removeClass("open")
+          .find(".order-detail")
+          .slideUp(300);
+        $card.toggleClass("open").find(".order-detail").slideToggle(300);
+      });
+
+      // ===== Orders search =====
+      $(".orders-bar").on("submit", function (e) {
+        e.preventDefault();
+      });
+      $("#od-search").on("input", function () {
+        var q = $.trim($(this).val()).toLowerCase();
+        $dash.find(".order-card").each(function () {
+          $(this).toggle($(this).text().toLowerCase().indexOf(q) > -1);
         });
       });
-    </script>
+
+      // ===== Wishlist: remove =====
+      $(document).on("click", ".wish-remove", function () {
+        var $card = $(this).closest(".wish-card");
+        var pid = $card.data("product");
+        $.ajax({ url: URL.wishRemove.replace("__ID__", pid), type: "DELETE", dataType: "json", headers: headers })
+          .done(function () {
+            $card.fadeOut(250, function () {
+              $card.remove();
+              var n = $(".wish-grid .wish-card").length;
+              $(".wish-count").text("(" + n + " " + (n === 1 ? "item" : "items") + ")");
+              $nav.children('li[data-tab="4"]').find(".count").text(n);
+              if (!n) {
+                $(".wish-grid").hide();
+                $(".wish-empty").show();
+              }
+            });
+          })
+          .fail(function (xhr) { notify("error", "Wishlist", failMessage(xhr)); });
+      });
+
+      // ===== Wishlist: add to bag =====
+      $(document).on("click", ".wish-add", function () {
+        var $btn = $(this);
+        if ($btn.data("busy")) return;
+        $btn.data("busy", true).prop("disabled", true);
+        $.ajax({
+          url: URL.cartAdd, type: "POST", dataType: "json", headers: headers,
+          data: { product_id: $btn.data("id"), quantity: $btn.data("qty") || 1 }
+        })
+          .done(function (r) {
+            if (r.status === false || r.success === false) return notify("error", "Bag", r.message || "Could not add to bag.");
+            if (window.applyCart) window.applyCart(r);
+            notify("success", "Added to Bag", r.message || "Item added to your bag.");
+          })
+          .fail(function (xhr) { notify("error", "Bag", failMessage(xhr)); })
+          .always(function () { $btn.data("busy", false).prop("disabled", false); });
+      });
+
+      // ===== Profile: view <-> edit =====
+      $(".edit-toggle").on("click", function () {
+        var $p = $(this).closest(".dash-panel");
+        $(this).toggleClass("is-open");
+        $p.find(".view-box").slideToggle(250);
+        $p.find(".edit-box").slideToggle(250);
+      });
+      $(".edit-cancel").on("click", function () {
+        $(this).closest(".dash-panel").find(".edit-toggle").trigger("click");
+      });
+
+      // date picker (only if flatpickr is loaded by main.js)
+      if (window.flatpickr) {
+        window.flatpickr("#pf-dob", { dateFormat: "d M Y", maxDate: "today", allowInput: true });
+      }
+
+      // mobile: digits only
+      $("#pf-mobile, #ad-mobile, #ad-pin").on("input", function () {
+        this.value = this.value.replace(/\D/g, "");
+      });
+
+      // photo preview + size check
+      $("#pf-photo").on("change", function () {
+        var f = this.files && this.files[0];
+        if (!f) return;
+        if (f.size > 2 * 1024 * 1024) {
+          this.value = "";
+          return notify("error", "Photo", "Photo must be 2 MB or smaller.");
+        }
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          $(".avatar-upload .avatar").html('<img src="' + e.target.result + '" alt="" />');
+        };
+        reader.readAsDataURL(f);
+      });
+
+      // ===== Profile: save =====
+      $(".profile-form").on("submit", function (e) {
+        e.preventDefault();
+        var $form = $(this), $btn = $form.find('button[type="submit"]');
+        if ($form.data("busy")) return;
+        $form.data("busy", true);
+        $btn.prop("disabled", true);
+        $form.find(".error").text("");
+
+        $.ajax({
+          url: $form.attr("action"), type: "POST", dataType: "json", headers: headers,
+          data: new FormData(this), processData: false, contentType: false
+        })
+          .done(function (r) {
+            notify("success", "Profile", r.message || "Profile updated.");
+            reloadTab(5);
+          })
+          .fail(function (xhr) { showErrors($form, xhr); })
+          .always(function () { $form.data("busy", false); $btn.prop("disabled", false); });
+      });
+
+      // ===== Addresses =====
+      var $addrForm = $(".address-form");
+
+      function loadCities(stateId, selected) {
+        var $c = $("#ad-city");
+        if (!stateId) {
+          $c.html('<option value="">Select city</option>').prop("disabled", true);
+          return $.Deferred().resolve().promise();
+        }
+        $c.html('<option value="">Loading...</option>').prop("disabled", true);
+        return $.getJSON(URL.cities.replace("__ID__", stateId))
+          .done(function (r) {
+            var list = Array.isArray(r) ? r : (r.cities || r.data || []);
+            var html = '<option value="">Select city</option>';
+            $.each(list, function (_, c) {
+              html += '<option value="' + c.id + '">' + $("<div>").text(c.name).html() + "</option>";
+            });
+            $c.html(html).prop("disabled", false);
+            if (selected) $c.val(String(selected));
+          })
+          .fail(function () {
+            $c.html('<option value="">Select city</option>').prop("disabled", true);
+            notify("error", "Address", "Could not load cities. Please try again.");
+          });
+      }
+
+      $("#ad-state").on("change", function () {
+        loadCities($(this).val());
+      });
+
+      function openAddrForm(a) {
+        $addrForm.data("id", a ? a.id : null);
+        $addrForm[0].reset();
+        $addrForm.find(".error").text("");
+        $("#addr-title").text(a ? "Edit address" : "Add new address");
+        $addrForm.find('[name="is_default"]').prop("disabled", false);
+
+        if (a) {
+          $addrForm.find('[name="name"]').val(a.name);
+          $addrForm.find('[name="phone"]').val(a.phone);
+          $addrForm.find('[name="pincode"]').val(a.pincode);
+          $addrForm.find('[name="address_line_1"]').val(a.address_line_1);
+          $addrForm.find('[name="address_line_2"]').val(a.address_line_2 || "");
+          $addrForm.find('[name="state_id"]').val(String(a.state_id));
+          $addrForm.find('[name="address_type"][value="' + a.address_type + '"]').prop("checked", true);
+          $addrForm.find('[name="is_default"]').prop("checked", !!a.is_default).prop("disabled", !!a.is_default);
+          loadCities(a.state_id, a.city_id);
+        } else {
+          loadCities(null);
+        }
+        $(".addr-form").slideDown(250, function () {
+          $("html, body").animate({ scrollTop: $(".addr-form").offset().top - 160 }, 250);
+        });
+      }
+
+      $(".addr-add").on("click", function () { openAddrForm(null); });
+      $(document).on("click", ".addr-edit", function () {
+        openAddrForm($(this).closest(".addr-card").data("address"));
+      });
+      $(".addr-cancel").on("click", function () {
+        $(".addr-form").slideUp(250);
+      });
+
+      // save (create / update)
+      $addrForm.on("submit", function (e) {
+        e.preventDefault();
+        var $form = $(this), $btn = $form.find('button[type="submit"]');
+        if ($form.data("busy")) return;
+
+        var id = $form.data("id");
+        var data = $form.serialize();
+        if (id) data += "&_method=PUT";
+
+        $form.data("busy", true);
+        $btn.prop("disabled", true);
+        $form.find(".error").text("");
+
+        $.ajax({
+          url: id ? URL.addrUpdate.replace("__ID__", id) : URL.addrStore,
+          type: "POST", dataType: "json", headers: headers, data: data
+        })
+          .done(function () {
+            notify("success", "Address", id ? "Address updated." : "Address saved.");
+            reloadTab(5);
+          })
+          .fail(function (xhr) { showErrors($form, xhr); })
+          .always(function () { $form.data("busy", false); $btn.prop("disabled", false); });
+      });
+
+      // make default (re-sends the saved address with is_default)
+      $(document).on("click", ".addr-default", function () {
+        var a = $(this).closest(".addr-card").data("address");
+        $.ajax({
+          url: URL.addrUpdate.replace("__ID__", a.id), type: "POST", dataType: "json", headers: headers,
+          data: {
+            _method: "PUT", name: a.name, phone: a.phone, address_line_1: a.address_line_1,
+            address_line_2: a.address_line_2 || "", state_id: a.state_id, city_id: a.city_id,
+            pincode: a.pincode, address_type: a.address_type, is_default: 1
+          }
+        })
+          .done(function () { notify("success", "Address", "Default address updated."); reloadTab(5); })
+          .fail(function (xhr) { notify("error", "Address", failMessage(xhr)); });
+      });
+
+      // remove
+      $(document).on("click", ".addr-remove", function () {
+        var a = $(this).closest(".addr-card").data("address");
+        if (!window.confirm("Remove this address?")) return;
+        $.ajax({ url: URL.addrDelete.replace("__ID__", a.id), type: "DELETE", dataType: "json", headers: headers })
+          .done(function () { notify("success", "Address", "Address removed."); reloadTab(5); })
+          .fail(function (xhr) { notify("error", "Address", failMessage(xhr)); });
+      });
+    });
+  </script>
 @endpush

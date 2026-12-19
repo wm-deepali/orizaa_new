@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', '404 Error | Grih Shree & Pihu Jewel')
+@section('title', '404 Error | Orizaa in Style
 
 @push('styles')
   <link rel="stylesheet" href="{{ asset('assets/sass/other/other.css') }}" />
