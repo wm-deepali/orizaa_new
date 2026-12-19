@@ -78,6 +78,7 @@ Route::middleware('maintenance.mode')->group(function () {
         Route::get('/', 'home')->name('home');
         Route::get('category/{slug}', 'category')->name('category.show');
         Route::get('/products',  'products')->name('products');
+        Route::get('/product/{id}', 'productDetail')->name('product.detail');
 
         Route::view('/about', 'front-pages.about')->name('about');
         Route::view('/blog', 'front-pages.blog')->name('blog');
@@ -89,7 +90,6 @@ Route::middleware('maintenance.mode')->group(function () {
         Route::view('/faq', 'front-pages.faq')->name('faq');
         Route::view('/payment', 'front-pages.payment')->name('payment');
         Route::view('/order-confirmed', 'front-pages.order-confirmed')->name('order.confirmed');
-        Route::view('/product/{id}', 'front-pages.product-detail')->name('product.detail');
         Route::view('/privacy-policy', 'front-pages.privacy-policy')->name('privacy.policy');
     });
 

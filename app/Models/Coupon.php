@@ -28,9 +28,9 @@ class Coupon extends Model
         $today = now()->toDateString();
 
         return $q->where('status', 1)
-            ->where(fn ($w) => $w->whereNull('start_date')->orWhereDate('start_date', '<=', $today))
-            ->where(fn ($w) => $w->whereNull('end_date')->orWhereDate('end_date', '>=', $today))
-            ->where(fn ($w) => $w->whereNull('usage_limit')
+            ->where(fn($w) => $w->whereNull('start_date')->orWhereDate('start_date', '<=', $today))
+            ->where(fn($w) => $w->whereNull('end_date')->orWhereDate('end_date', '>=', $today))
+            ->where(fn($w) => $w->whereNull('usage_limit')
                 ->orWhere('usage_limit', 0)
                 ->orWhereColumn('used_count', '<', 'usage_limit'));
     }
@@ -72,4 +72,37 @@ class Coupon extends Model
 
         return $text;
     }
+
+    /** "Save 10%" or "Save ₹500" */
+    public function getHeadlineAttribute(): string
+    {
+        $value = rtrim(rtrim(number_format((float) $this->discount_value, 2, '.', ''), '0'), '.');
+
+        return $this->is_percent ? "Save {$value}%" : 'Save ₹' . number_format((float) $this->discount_value);
+    }
+
+    /** "On orders above ₹2,999 and 2+ items. Up to ₹500 off. Valid till 31 Dec 2026." */
+    public function getTermsAttribute(): string
+    {
+        $parts = [];
+
+        $conds = [];
+        if ($this->minimum_order_amount > 0) {
+            $conds[] = 'orders above ₹' . number_format((float) $this->minimum_order_amount);
+        }
+        if ($this->minimum_order_quantity > 1) {
+            $conds[] = $this->minimum_order_quantity . '+ items';
+        }
+        $parts[] = $conds ? 'On ' . implode(' and ', $conds) . '.' : 'On all orders.';
+
+        if ($this->is_percent && $this->maximum_discount > 0) {
+            $parts[] = 'Up to ₹' . number_format((float) $this->maximum_discount) . ' off.';
+        }
+        if ($this->end_date) {
+            $parts[] = 'Valid till ' . Carbon::parse($this->end_date)->format('d M Y') . '.';
+        }
+
+        return implode(' ', $parts);
+    }
+
 }

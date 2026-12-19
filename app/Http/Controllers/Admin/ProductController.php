@@ -254,7 +254,6 @@ class ProductController extends Controller
 
                 'short_description' => $request->short_description,
                 'description' => $request->description,
-                'inclusions' => $request->inclusions,
                 'size_fit' => $request->size_fit,
                 'care_instructions' => $request->care_instructions,
                 'shipping_delivery' => $request->shipping_delivery,
@@ -600,7 +599,6 @@ class ProductController extends Controller
 
                 'short_description' => $request->short_description,
                 'description' => $request->description,
-                'inclusions' => $request->inclusions,
                 'size_fit' => $request->size_fit,
                 'care_instructions' => $request->care_instructions,
                 'shipping_delivery' => $request->shipping_delivery,

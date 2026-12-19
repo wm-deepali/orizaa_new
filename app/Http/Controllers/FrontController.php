@@ -1,8 +1,9 @@
 <?php
 
 namespace App\Http\Controllers;
+use App\Models\Attribute;
 use Illuminate\Http\Request;
-use App\Models\{Category, CategoryAttribute, Collection, GiftingOccasion, Product};
+use App\Models\{Category, CategoryAttribute, Collection, Coupon, GiftingOccasion, Product};
 
 class FrontController extends Controller
 {
@@ -168,6 +169,78 @@ class FrontController extends Controller
             'recentlyViewed' => $recentlyViewed,
             'related' => $related,
         ]);
+    }
+
+    // Paste inside FrontController. Add to the top: use App\Models\Attribute;
+    public function productDetail(string $slug)
+    {
+        $product = Product::visible()->forCard()
+            ->with(['category', 'subcategory', 'addons', 'attributeValues'])
+            ->withCount('approvedReviews')
+            ->where('slug', $slug)->firstOrFail();
+
+        $images = $product->images->sortByDesc('is_default')->values();
+
+        // Attribute settings: the sub category's row wins over the parent's
+        $settings = CategoryAttribute::with('attribute')
+            ->whereIn('category_id', array_filter([$product->category_id, $product->subcategory_id]))
+            ->where('status', 1)->get()
+            ->sortByDesc(fn($s) => $s->category_id == $product->subcategory_id)
+            ->unique('attribute_id')
+            ->sortBy('sort_order');
+
+        // Only the values saved on this product
+        $values = (new Attribute)->values()->getRelated()->newQuery()
+            ->whereIn('id', $product->attributeValues->pluck('attribute_value_id'))
+            ->get()->groupBy('attribute_id');
+
+        [$options, $facts] = $settings
+            ->filter(fn($s) => $s->attribute && $values->has($s->attribute_id))
+            ->partition(fn($s) => $s->is_selectable);
+
+        $sizeChart = $product->subcategory?->size_chart ?: $product->category?->size_chart;
+
+        // Reviews: list (latest 100) + exact star counts for the bars
+        $reviews = $product->approvedReviews()->with(['customer', 'images'])->latest()->limit(100)->get();
+        $ratingCounts = $product->approvedReviews()
+            ->selectRaw('rating, count(*) as total')->groupBy('rating')->pluck('total', 'rating');
+
+        // You may also love: same category / sub category
+        $related = Product::visible()->forCard()
+            ->where('products.id', '<>', $product->id)
+            ->where(function ($q) use ($product) {
+                $q->where('category_id', $product->category_id);
+                if ($product->subcategory_id) {
+                    $q->orWhere('subcategory_id', $product->subcategory_id);
+                }
+            })
+            ->inRandomOrder()->limit(8)->get();
+
+        // Still on your mind? (everything viewed before this product)
+        $seen = array_values(array_diff(session('recently_viewed', []), [$product->id]));
+        $recentlyViewed = $seen
+            ? Product::visible()->forCard()->whereIn('products.id', $seen)->get()
+                ->sortBy(fn($p) => array_search($p->id, $seen))->take(8)->values()
+            : collect();
+
+        // Offers & Coupons box: only coupons that are live right now
+        $coupons = Coupon::available()->orderByDesc('discount_value')->limit(4)->get();
+
+        Product::trackView($product->id);
+
+        return view('front-pages.product-detail', compact(
+            'product',
+            'images',
+            'options',
+            'facts',
+            'values',
+            'sizeChart',
+            'coupons',
+            'reviews',
+            'ratingCounts',
+            'related',
+            'recentlyViewed'
+        ));
     }
 
 }

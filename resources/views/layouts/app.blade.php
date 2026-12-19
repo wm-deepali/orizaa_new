@@ -87,7 +87,7 @@
             </svg>
           </button>
           <a href="index.html" class="logo">
-            <img src="assets/images/logo2.png" alt="Orizaa in Style" title="Orizaa in Style" />
+            <img src="{{ asset('assets/images/logo2.png') }}" alt="Orizaa in Style" title="Orizaa in Style" />
           </a>
         </div>
 
@@ -236,7 +236,7 @@
                   </div>
 
                   <a href="all-product-listing.html" class="mega-feature">
-                    <img src="assets/images/new/cat1.png" alt="Unstitched Suit Sets" loading="lazy" />
+                    <img src="{{ asset('assets/images/new/cat1.png') }}" alt="Unstitched Suit Sets" loading="lazy" />
                     <span class="feature-text">
                       <span class="feature-label">Handcrafted in Lucknow</span>
                       <span class="feature-desc">Delicate hand embroidery, made to be
@@ -622,7 +622,7 @@
                 <ul class="res-list">
                   <li data-name="mul cotton chikankari 3-piece unstitched suit white">
                     <a href="product-detail.html">
-                      <img src="assets/images/new/best-img1_22_11zon.png"
+                      <img src="{{ asset('assets/images/new/best-img1_22_11zon.png')}}"
                         alt="Mul Cotton Chikankari 3-Piece Unstitched Suit - White" />
                       <span class="res-text"><b>Mul Cotton Chikankari 3-Piece Unstitched
                           Suit</b><small>Lucknowi Chikankari</small></span>
@@ -631,7 +631,7 @@
                   </li>
                   <li data-name="georgette mukaish chikankari unstitched suit pink">
                     <a href="product-detail.html">
-                      <img src="assets/images/new/best-img2_20_11zon.png"
+                      <img src="{{ asset('assets/images/new/best-img2_20_11zon.png') }}"
                         alt="Georgette Mukaish Chikankari Unstitched Suit - Pink" />
                       <span class="res-text"><b>Georgette Mukaish Chikankari Unstitched
                           Suit</b><small>Chikankari with Mukaish</small></span>
@@ -640,7 +640,7 @@
                   </li>
                   <li data-name="zari work chikankari wedding unstitched suit wine">
                     <a href="product-detail.html">
-                      <img src="assets/images/new/new1_10_11zon.png"
+                      <img src="{{ asset('assets/images/new/new1_10_11zon.png') }}"
                         alt="Zari Work Chikankari Wedding Unstitched Suit - Wine" />
                       <span class="res-text"><b>Zari Work Chikankari Wedding Unstitched
                           Suit</b><small>Wedding Collection</small></span>
@@ -795,7 +795,7 @@
       <div class="footer-middle">
         <div class="container">
           <div class="colA">
-            <a href="index.html" class="logo"><img src="assets/images/logo2.png" alt="" /></a>
+            <a href="index.html" class="logo"><img src="{{ asset('assets/images/logo2.png') }}" alt="" /></a>
             <p class="brand-desc">
               Orizaa in Style brings you hand-embroidered Lucknowi Chikankari
               unstitched suits and premium collections, inspired by the
@@ -960,7 +960,7 @@
       <ul class="cp-list">
         <li class="cp-item">
           <a class="cp-img" href="javascript:void(0);">
-            <img src="assets/images/new/best-img1_22_11zon.png"
+            <img src="{{ asset('assets/images/new/best-img1_22_11zon.png') }}"
               alt="Mul Cotton Chikankari 3-Piece Unstitched Suit - White" width="96" height="128" loading="lazy" />
           </a>
           <div class="cp-info">
@@ -993,7 +993,7 @@
 
         <li class="cp-item">
           <a class="cp-img" href="javascript:void(0);">
-            <img src="assets/images/new/best-img2_20_11zon.png"
+            <img src="{{ asset('assets/images/new/best-img2_20_11zon.png') }}"
               alt="Georgette Mukaish Chikankari Unstitched Suit - Pink" width="96" height="128" loading="lazy" />
           </a>
           <div class="cp-info">
@@ -1026,7 +1026,7 @@
 
         <li class="cp-item">
           <a class="cp-img" href="javascript:void(0);">
-            <img src="assets/images/new/best-img5_14_11zon.png"
+            <img src="{{ asset('assets/images/new/best-img5_14_11zon.png') }}"
               alt="Floral Chikankari 2-Piece Unstitched Set - Lavender" width="96" height="128" loading="lazy" />
           </a>
           <div class="cp-info">
@@ -1095,7 +1095,7 @@
         </button>
 
         <a href="index.html" class="ham-logo">
-          <img src="assets/images/logo2.png" alt="Orizaa in Style" title="Orizaa in Style" />
+          <img src="{{ asset('assets/images/logo2.png') }}" alt="Orizaa in Style" title="Orizaa in Style" />
         </a>
 
         <button class="close close-btn" type="button" aria-label="Close menu">
@@ -1712,7 +1712,7 @@
 
     <div class="model-body">
       <a href="javascript:void(0);" class="pop-logo" aria-label="Orizaa Home">
-        <img src="assets/images/logo.jpeg" alt="" />
+        <img src="{{ asset('assets/images/logo.jpeg') }}" alt="" />
       </a>
 
       <div class="pop-title">
@@ -1837,7 +1837,7 @@
 
       <div class="pvp-grid">
         <div class="pvp-visual">
-          <img src="assets/images/new/best-img1_22_11zon.png"
+          <img src="{{ asset('assets/images/new/best-img1_22_11zon.png') }}"
             alt="Mul Cotton Chikankari 3-Piece Unstitched Suit - White" />
           <span class="pvp-badge">Bestseller</span>
         </div>
@@ -1911,7 +1911,7 @@
 
       <div class="op-grid">
         <div class="op-visual">
-          <img src="assets/images/new/offer.png" alt="Orizaa welcome offer" loading="lazy" />
+          <img src="{{ asset('assets/images/new/offer.png') }}" alt="Orizaa welcome offer" loading="lazy" />
           <span class="op-badge"><b>10%</b> Off First Order</span>
         </div>
 

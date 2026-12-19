@@ -1085,9 +1085,8 @@
 
                             <div class="content-tabs">
                                 <button type="button" class="content-tab-btn active"
-                                    data-tab="description">Description</button>
-                                <button type="button" class="content-tab-btn" data-tab="inclusions">What's
-                                    Included</button>
+                                    data-tab="description">Embroidery &amp;
+                                    Fabric</button>
                                 <button type="button" class="content-tab-btn" data-tab="size_fit">Size &amp;
                                     Fit</button>
                                 <button type="button" class="content-tab-btn" data-tab="care_instructions">Care
@@ -1103,42 +1102,33 @@
                                 <div class="content-tab-panel active" data-panel="description">
                                     <textarea name="description" id="description"
                                         class="field-textarea">{{ old('description', $product->description) }}</textarea>
-                                    <div class="field-hint">Full product story. Shown in the "Description" accordion on
-                                        the detail page.</div>
-                                </div>
-
-                                <div class="content-tab-panel" data-panel="inclusions">
-                                    <textarea name="inclusions" id="inclusions" class="field-textarea" rows="6"
-                                        placeholder="Necklace&#10;Long Earrings&#10;Maang Tikka">{{ old('inclusions', $product->inclusions) }}</textarea>
-                                    <div class="field-hint">One item per line. Shown as the "What's Included" list.
-                                    </div>
+                                    <div class="field-hint">Embroidery, fabric and craft details. Shown in the "Embroidery &amp; Fabric"
+                                        accordion on the detail page. Hidden if left empty.</div>
                                 </div>
 
                                 <div class="content-tab-panel" data-panel="size_fit">
                                     <textarea name="size_fit" id="size_fit"
                                         class="field-textarea">{{ old('size_fit', $product->size_fit) }}</textarea>
-                                    <div class="field-hint">Fit notes. The Size Guide button appears automatically if
-                                        the category has a size chart.</div>
+                                    <div class="field-hint">One point per line. The Size Guide button appears automatically if the
+                                        category has a size chart. Hidden if empty and no size chart.</div>
                                 </div>
 
                                 <div class="content-tab-panel" data-panel="care_instructions">
                                     <textarea name="care_instructions" id="care_instructions"
                                         class="field-textarea">{{ old('care_instructions', $product->care_instructions) }}</textarea>
-                                    <div class="field-hint">Bullet list (keep away from water, avoid perfume...).</div>
+                                    <div class="field-hint">One point per line (e.g. Dry clean for the first wash). Hidden if left empty.</div>
                                 </div>
 
                                 <div class="content-tab-panel" data-panel="shipping_delivery">
                                     <textarea name="shipping_delivery" id="shipping_delivery"
                                         class="field-textarea">{{ old('shipping_delivery', $product->shipping_delivery) }}</textarea>
-                                    <div class="field-hint">Leave empty to show the store's default shipping policy.
-                                    </div>
+                                    <div class="field-hint">One point per line. Hidden if left empty.</div>
                                 </div>
 
                                 <div class="content-tab-panel" data-panel="returns_exchange">
                                     <textarea name="returns_exchange" id="returns_exchange"
                                         class="field-textarea">{{ old('returns_exchange', $product->returns_exchange) }}</textarea>
-                                    <div class="field-hint">Leave empty to show the store's default return/exchange
-                                        policy.</div>
+                                    <div class="field-hint">One point per line. Hidden if left empty.</div>
                                 </div>
 
                             </div>
